@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: Indekos SaaS API
+  version: 0.1.0
+  description: Kontrak API SaaS Manajemen Kos. Sumber kebenaran tunggal untuk backend, web, dan Android.
+servers:
+  - url: /
+    description: Origin aktif
+  - url: /api/v1
+    description: Awalan endpoint bisnis v1
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      summary: Liveness probe aplikasi
+      responses:
+        "200":
+          description: Proses API hidup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe termasuk koneksi database
+      responses:
+        "200":
+          description: Layanan dan database siap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+        "503":
+          description: Database belum siap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    ReadyResponse:
+      type: object
+      required: [status, database]
+      properties:
+        status:
+          type: string
+          example: siap
+        database:
+          type: string
+          example: terhubung
+    ErrorResponse:
+      type: object
+      required: [kode, pesan]
+      properties:
+        kode:
+          type: string
+          example: tidak_ditemukan
+        pesan:
+          type: string
+          example: Data tidak ditemukan
+        detail:
+          type: object
+          additionalProperties: true
