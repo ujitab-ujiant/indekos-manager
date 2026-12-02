@@ -10,8 +10,8 @@ import (
 )
 
 var (
-	ErrTidakDitemukan    = errors.New("berkas tidak ditemukan")
-	ErrKunciTidakValid   = errors.New("kunci berkas tidak valid")
+	ErrTidakDitemukan      = errors.New("berkas tidak ditemukan")
+	ErrKunciTidakValid     = errors.New("kunci berkas tidak valid")
 	ErrTandaTanganTidakSah = errors.New("tanda tangan URL tidak sah atau kedaluwarsa")
 )
 

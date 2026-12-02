@@ -39,7 +39,7 @@ func TulisGalat(w http.ResponseWriter, err error) {
 			d := entErr.Detail
 			detail = &d
 		}
-		TulisJSON(w, entErr.StatusHTTP(), ErrorResponse{
+		TulisJSON(w, http.StatusPaymentRequired, ErrorResponse{
 			Kode:   entErr.Kode,
 			Pesan:  entErr.Pesan,
 			Detail: detail,

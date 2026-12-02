@@ -4,7 +4,6 @@ package entitlement
 
 import (
 	"fmt"
-	"net/http"
 	"time"
 )
 
@@ -25,11 +24,6 @@ type Error struct {
 
 func (e *Error) Error() string {
 	return fmt.Sprintf("%s: %s", e.Kode, e.Pesan)
-}
-
-// StatusHTTP mengembalikan 402 sesuai spesifikasi SAAS-PAKET-DAN-FITUR.md.
-func (e *Error) StatusHTTP() int {
-	return http.StatusPaymentRequired
 }
 
 // FiturPaket menyimpan fitur yang termasuk di paket beserta batasnya (kosong = tanpa batas).

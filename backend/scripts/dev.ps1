@@ -13,7 +13,14 @@ switch ($Target) {
   'migrate-up'     { go run ./cmd/admin migrate up }
   'migrate-status' { go run ./cmd/admin migrate status }
   'build'          { go build ./... }
-  'test'           { go test -race ./... }
+  'test' {
+    if (Get-Command gcc -ErrorAction SilentlyContinue) {
+      go test -race ./...
+    } else {
+      Write-Warning 'gcc tidak tersedia untuk -race (CGO); menjalankan go test ./... tanpa -race.'
+      go test ./...
+    }
+  }
   'lint' {
     $unformatted = gofmt -l .
     if ($unformatted) { Write-Error "Belum diformat: $unformatted" }

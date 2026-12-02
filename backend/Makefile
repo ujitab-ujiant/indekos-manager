@@ -1,5 +1,5 @@
 # Di Windows tanpa make, pakai: powershell -File scripts/dev.ps1 <target>
-.PHONY: generate migrate-up migrate-status build test lint run-api
+.PHONY: generate migrate-up migrate-status build test test-race lint run-api
 
 generate:
 	oapi-codegen -config openapi/oapi-codegen.yaml openapi/openapi.yaml
@@ -15,6 +15,9 @@ build:
 	go build ./...
 
 test:
+	go test ./...
+
+test-race:
 	go test -race ./...
 
 lint:
