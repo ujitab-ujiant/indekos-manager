@@ -25,7 +25,7 @@ type Config struct {
 
 	RunWorkerInAPI bool
 
-	StorageLocalDir     string
+	StorageLocalDir      string
 	StorageSigningSecret string
 
 	RateLimitRPS   float64
@@ -55,16 +55,16 @@ func Load(dotenvPaths ...string) (Config, error) {
 // FromEnv membangun Config dari lingkungan saat ini dan memvalidasi nilai wajib.
 func FromEnv() (Config, error) {
 	c := Config{
-		Env:                 getenv("APP_ENV", "development"),
-		Addr:                getenv("APP_ADDR", ":8080"),
-		BaseURL:             getenv("APP_BASE_URL", "http://localhost:8080"),
-		BrandName:           getenv("APP_BRAND_NAME", "Indekos"),
-		DatabaseURL:         os.Getenv("DATABASE_URL"),
-		DatabaseOwnerURL:    os.Getenv("DATABASE_OWNER_URL"),
-		StorageLocalDir:     getenv("STORAGE_LOCAL_DIR", "./storage"),
+		Env:                  getenv("APP_ENV", "development"),
+		Addr:                 getenv("APP_ADDR", ":8080"),
+		BaseURL:              getenv("APP_BASE_URL", "http://localhost:8080"),
+		BrandName:            getenv("APP_BRAND_NAME", "Indekos"),
+		DatabaseURL:          os.Getenv("DATABASE_URL"),
+		DatabaseOwnerURL:     os.Getenv("DATABASE_OWNER_URL"),
+		StorageLocalDir:      getenv("STORAGE_LOCAL_DIR", "./storage"),
 		StorageSigningSecret: os.Getenv("STORAGE_SIGNING_SECRET"),
-		WebDistDir:          os.Getenv("WEB_DIST_DIR"),
-		SMTPAddr:            getenv("SMTP_ADDR", "localhost:1025"),
+		WebDistDir:           os.Getenv("WEB_DIST_DIR"),
+		SMTPAddr:             getenv("SMTP_ADDR", "localhost:1025"),
 	}
 	var err error
 	if c.RunWorkerInAPI, err = getbool("RUN_WORKER_IN_API", true); err != nil {
