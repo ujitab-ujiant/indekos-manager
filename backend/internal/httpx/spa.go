@@ -1,6 +1,7 @@
 package httpx
 
 import (
+	"compress/gzip"
 	"errors"
 	"io"
 	"io/fs"
@@ -93,6 +94,15 @@ func layaniBerkas(w http.ResponseWriter, r *http.Request, dist fs.FS, name strin
 	if ctype := mime.TypeByExtension(path.Ext(name)); ctype != "" && w.Header().Get("Content-Type") == "" {
 		w.Header().Set("Content-Type", ctype)
 	}
+	if bolehGzip(r, name) {
+		w.Header().Add("Vary", "Accept-Encoding")
+		w.Header().Set("Content-Encoding", "gzip")
+		w.Header().Del("Content-Length")
+		gz := gzip.NewWriter(w)
+		defer func() { _ = gz.Close() }()
+		_, _ = io.Copy(gz, f)
+		return
+	}
 	if rs, ok := f.(io.ReadSeeker); ok {
 		http.ServeContent(w, r, name, info.ModTime(), rs)
 		return
@@ -103,6 +113,21 @@ func layaniBerkas(w http.ResponseWriter, r *http.Request, dist fs.FS, name strin
 		return
 	}
 	_, _ = w.Write(data)
+}
+
+func bolehGzip(r *http.Request, name string) bool {
+	if r.Method != http.MethodGet || r.Header.Get("Range") != "" {
+		return false
+	}
+	if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		return false
+	}
+	switch strings.ToLower(path.Ext(name)) {
+	case ".html", ".js", ".css", ".svg", ".json":
+		return true
+	default:
+		return false
+	}
 }
 
 func setNoCache(w http.ResponseWriter) {
