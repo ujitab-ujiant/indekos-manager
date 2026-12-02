@@ -1,0 +1,79 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import { useIzin } from "@/lib/izin";
+import { AuthProvider, type DataSesi } from "./authContext";
+import { RuteTerlindungi } from "./RuteTerlindungi";
+
+function HalamanIzinUji() {
+  const { can } = useIzin();
+  return (
+    <div>
+      <p>Halaman Terlindungi</p>
+      <p>{can("kontrak.activate") ? "Bisa Aktifkan" : "Tidak Bisa"}</p>
+    </div>
+  );
+}
+
+describe("RuteTerlindungi, izin, dan penyimpanan token memori", () => {
+  it("mengalihkan pengguna belum login ke /masuk", () => {
+    localStorage.clear();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/masuk" element={<p>Layar Masuk</p>} />
+            <Route
+              path="/"
+              element={
+                <RuteTerlindungi>
+                  <HalamanIzinUji />
+                </RuteTerlindungi>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Layar Masuk")).toBeInTheDocument();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("mengizinkan akses saat sesi aktif, membaca izin dari konteks, dan tidak menyentuh localStorage", () => {
+    localStorage.clear();
+    const sesi: DataSesi = {
+      pengguna: { id: "u1", nama: "Uji", email: "uji@example.invalid" },
+      daftarMode: [
+        {
+          id: "m1",
+          tipe: "pemilik",
+          label: "Pemilik",
+          sublabel: "Semua properti",
+          izin: ["kontrak.activate"],
+        },
+      ],
+      modeAktifId: "m1",
+    };
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AuthProvider sesiAwal={sesi}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <RuteTerlindungi>
+                  <HalamanIzinUji />
+                </RuteTerlindungi>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Halaman Terlindungi")).toBeInTheDocument();
+    expect(screen.getByText("Bisa Aktifkan")).toBeInTheDocument();
+    expect(localStorage.length).toBe(0);
+  });
+});
