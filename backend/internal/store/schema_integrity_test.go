@@ -10,6 +10,7 @@ import (
 	"indekos/backend/internal/testdb"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 // TestSkemaInti49Kasus menjalankan 49 skenario integritas dari docs/uji_skema.py
@@ -101,8 +102,18 @@ func TestSkemaInti49Kasus(t *testing.T) {
 		if err := db.AdminPool.QueryRow(ctx, q).Scan(&got); err != nil {
 			t.Fatalf("[%s] query gagal: %v", nama, err)
 		}
-		if fmt.Sprint(got) != want {
-			t.Fatalf("[%s] nilai = %v, ingin %s", nama, got, want)
+		var gotStr string
+		if num, ok := got.(pgtype.Numeric); ok {
+			iv, err := num.Int64Value()
+			if err != nil || !iv.Valid {
+				t.Fatalf("[%s] konversi numeric %+v gagal: %v", nama, num, err)
+			}
+			gotStr = fmt.Sprint(iv.Int64)
+		} else {
+			gotStr = fmt.Sprint(got)
+		}
+		if gotStr != want {
+			t.Fatalf("[%s] nilai = %s, ingin %s", nama, gotStr, want)
 		}
 	}
 
@@ -162,7 +173,7 @@ insert into rekening_kas(id,workspace_id,nama,jenis) values ('%s','%s','Kas','ka
 	expectVal("23 status_bayar sebagian/telat", fmt.Sprintf("select case when status_bayar in ('sebagian','telat') then 'ok' else status_bayar end from v_tagihan where id='%s'", t1), "ok")
 	expectErr("24 alokasi ganda ditolak", fmt.Sprintf("insert into pembayaran_alokasi(workspace_id,pembayaran_id,tagihan_id,jumlah) values('%s','%s','%s',1)", wsA, py1, t1), "unique")
 	expectOK("25 pembayaran kedua 2jt", fmt.Sprintf("insert into pembayaran(id,workspace_id,properti_id,penghuni_id,kontrak_id,nomor_kwitansi,tanggal,jumlah,metode,rekening_id) values('%s','%s','%s','%s','%s','KW-2','2026-11-20',2000000,'transfer','%s')", py2, wsA, pA, ph1, k1, rek))
-	expectErr("26 alokasi melebihi total tagihan ditolak", fmt.Sprintf("insert into pembayaran_alokasi(workspace_id,pembayaran_id,tagihan_id,jumlah) values('%s','%s','%s',2000000)", wsA, py2, t1), "total_dibayar")
+	expectErr("26 alokasi melebihi total tagihan ditolak", fmt.Sprintf("insert into pembayaran_alokasi(workspace_id,pembayaran_id,tagihan_id,jumlah) values('%s','%s','%s',2000000)", wsA, py2, t1), "tagihan_check1")
 	expectOK("27 alokasi pas sisa 1532000", fmt.Sprintf("insert into pembayaran_alokasi(workspace_id,pembayaran_id,tagihan_id,jumlah) values('%s','%s','%s',1532000)", wsA, py2, t1))
 	expectVal("28 tagihan lunas", fmt.Sprintf("select status_bayar from v_tagihan where id='%s'", t1), "lunas")
 	expectOK("29 void pembayaran kedua", fmt.Sprintf("update pembayaran set status='void', void_alasan='salah catat', void_pada=now() where id='%s'", py2))

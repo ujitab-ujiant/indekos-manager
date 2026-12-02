@@ -7,19 +7,35 @@ import (
 	"fmt"
 	"os/exec"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river/riverdriver/riverpgxv5"
 	"github.com/riverqueue/river/rivermigrate"
 )
 
+const kunciMigrasiAdvisory int64 = 7843920145
+
 // MigrateUp menjalankan migrasi goose (skema inti), migrasi tabel river, lalu
 // memastikan peran non-pemilik indekos_app memperoleh hak DML pada tabel river.
+// Advisory lock menjaga agar eksekusi paralel (mis. go test ./...) tetap aman.
 func MigrateUp(ctx context.Context, ownerURL, migrationsDir string) error {
 	if ownerURL == "" {
 		return errors.New("DATABASE_OWNER_URL wajib diisi untuk migrasi")
 	}
 	if migrationsDir == "" {
 		migrationsDir = "migrations"
+	}
+
+	lockConn, err := pgx.Connect(ctx, ownerURL)
+	if err != nil {
+		return fmt.Errorf("koneksi kunci migrasi: %w", err)
+	}
+	defer func() {
+		_, _ = lockConn.Exec(context.Background(), "select pg_advisory_unlock($1)", kunciMigrasiAdvisory)
+		_ = lockConn.Close(context.Background())
+	}()
+	if _, err := lockConn.Exec(ctx, "select pg_advisory_lock($1)", kunciMigrasiAdvisory); err != nil {
+		return fmt.Errorf("peroleh advisory lock migrasi: %w", err)
 	}
 
 	if err := runGoose(ctx, migrationsDir, ownerURL, "up"); err != nil {
