@@ -139,7 +139,7 @@ func loadDotEnv(path string) error {
 	if err != nil {
 		return fmt.Errorf("buka %s: %w", path, err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {

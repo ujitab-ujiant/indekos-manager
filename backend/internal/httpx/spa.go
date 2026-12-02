@@ -88,7 +88,7 @@ func layaniBerkas(w http.ResponseWriter, r *http.Request, dist fs.FS, name strin
 		TulisGalat(w, err)
 		return
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	if ctype := mime.TypeByExtension(path.Ext(name)); ctype != "" && w.Header().Get("Content-Type") == "" {
 		w.Header().Set("Content-Type", ctype)

@@ -25,8 +25,13 @@ switch ($Target) {
     $unformatted = gofmt -l .
     if ($unformatted) { Write-Error "Belum diformat: $unformatted" }
     go vet ./...
-    if (Get-Command golangci-lint -ErrorAction SilentlyContinue) { golangci-lint run }
-    else { Write-Warning 'golangci-lint belum terpasang; hanya gofmt dan go vet dijalankan.' }
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if (Get-Command golangci-lint -ErrorAction SilentlyContinue) {
+      golangci-lint run
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    } else {
+      Write-Warning 'golangci-lint belum terpasang; hanya gofmt dan go vet dijalankan.'
+    }
   }
   'run-api'        { go run ./cmd/api }
 }
