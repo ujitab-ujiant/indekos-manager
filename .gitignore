@@ -13,3 +13,4 @@ backend/webembed/dist/*
 /backend/storage/
 *.csv
 *.exe
+graphify-out/
