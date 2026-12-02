@@ -98,6 +98,7 @@ function IkonNav({ jenis }: { jenis: IkonMenu }) {
 export function AppLayout({ children }: { children: ReactNode }) {
   const { sesi, modeAktif, izin } = useAuth();
   const namaMerek = import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
+  const logoUrl = import.meta.env.VITE_APP_LOGO_URL || "/brand/logo-mark.png";
 
   const semuaMenu: MenuItem[] = modeAktif ? ambilMenuMode(modeAktif.tipe, izin) : [];
   const menuBottomBar = semuaMenu.filter((m) => m.utamaDiHp).slice(0, 4);
@@ -117,11 +118,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--color-garis)] lg:bg-[var(--color-permukaan)]">
         <div className="border-b border-[var(--color-garis)] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-marun)] text-sm font-semibold text-white"
-            >
-              {namaMerek.slice(0, 1).toUpperCase()}
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-garis)] bg-white p-1">
+              <img
+                src={logoUrl}
+                alt=""
+                width={28}
+                height={28}
+                decoding="async"
+                className="h-7 w-7 object-contain"
+              />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</p>
@@ -181,11 +186,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
         {/* Header Mobile (< 1024px) + Bar Atas Desktop */}
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--color-garis)] bg-[var(--color-permukaan)] px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-            <span
-              aria-hidden="true"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-marun)] text-sm font-semibold text-white"
-            >
-              {namaMerek.slice(0, 1).toUpperCase()}
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-garis)] bg-white p-1">
+              <img
+                src={logoUrl}
+                alt=""
+                width={28}
+                height={28}
+                decoding="async"
+                className="h-7 w-7 object-contain"
+              />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</p>

@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { ToastProvider } from "@/components/ui/Toast";
 import { useIzin } from "@/lib/izin";
 import { AuthProvider, type DataSesi } from "./authContext";
+import { HalamanMasuk } from "./HalamanMasuk";
 import { RuteTerlindungi } from "./RuteTerlindungi";
 
 function HalamanIzinUji() {
@@ -74,6 +76,25 @@ describe("RuteTerlindungi, izin, dan penyimpanan token memori", () => {
 
     expect(screen.getByText("Halaman Terlindungi")).toBeInTheDocument();
     expect(screen.getByText("Bisa Aktifkan")).toBeInTheDocument();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("menampilkan logo terkonfigurasi dan merek default pada HalamanMasuk", () => {
+    localStorage.clear();
+    const { container } = render(
+      <MemoryRouter initialEntries={["/masuk"]}>
+        <ToastProvider>
+          <AuthProvider>
+            <HalamanMasuk />
+          </AuthProvider>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    const img = container.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img).toHaveAttribute("src", "/brand/logo-mark.png");
+    expect(screen.getByRole("heading", { name: "Indekos" })).toBeInTheDocument();
     expect(localStorage.length).toBe(0);
   });
 });

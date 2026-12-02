@@ -22,6 +22,7 @@ export function HalamanMasuk() {
   const navigate = useNavigate();
   const location = useLocation();
   const namaMerek = import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
+  const logoUrl = import.meta.env.VITE_APP_LOGO_URL || "/brand/logo-mark.png";
 
   const tujuan =
     typeof location.state === "object" &&
@@ -54,6 +55,18 @@ export function HalamanMasuk() {
     >
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
+          <div className="mb-3 flex justify-center">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--color-garis)] bg-white p-2 shadow-xs">
+              <img
+                src={logoUrl}
+                alt=""
+                width={40}
+                height={40}
+                decoding="async"
+                className="h-10 w-10 object-contain"
+              />
+            </span>
+          </div>
           <div className="mb-2 flex justify-center">
             <Lencana varian="emas">Kerangka W0</Lencana>
           </div>
