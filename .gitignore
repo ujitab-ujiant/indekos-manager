@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+web/node_modules/
+web/dist/
+backend/bin/
+backend/webembed/dist/*
+!backend/webembed/dist/.gitkeep
+storage/
+backend/storage/
+*.csv
+*.exe

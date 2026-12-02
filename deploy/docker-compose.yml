@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: indekos
+      POSTGRES_PASSWORD: indekos_dev
+      POSTGRES_DB: indekos
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]   # UI di http://localhost:8025
+volumes:
+  pgdata: {}
