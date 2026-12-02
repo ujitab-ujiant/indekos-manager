@@ -1,0 +1,34 @@
+@theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  /* Netral bersih (dominan 90%) */
+  --color-latar: #f8f9fa;
+  --color-permukaan: #ffffff;
+  --color-permukaan-halus: #f2f4f7;
+  --color-garis: #e4e7ec;
+  --color-garis-tegas: #d0d5dd;
+  --color-teks: #1c1917;
+  --color-teks-sekunder: #57534e;
+  --color-teks-redup: #78716c;
+
+  /* Marun elegan (aksen utama ~8%) */
+  --color-marun: #7c1d30;
+  --color-marun-hover: #631525;
+  --color-marun-lembut: #fdf2f4;
+  --color-marun-garis: #f3cdd4;
+
+  /* Emas redup (aksen ~2%, kontras AA > 5:1 di latar terang) */
+  --color-emas: #855808;
+  --color-emas-dekor: #c89b3c;
+  --color-emas-lembut: #fef7e6;
+  --color-emas-garis: #f1dca3;
+
+  /* Semantik tenang */
+  --color-sukses: #15803d;
+  --color-sukses-lembut: #f0fdf4;
+  --color-peringatan: #a16207;
+  --color-peringatan-lembut: #fefce8;
+  --color-bahaya: #b91c1c;
+  --color-bahaya-lembut: #fef2f2;
+}
