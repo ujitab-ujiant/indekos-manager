@@ -96,9 +96,10 @@ describe("RuteTerlindungi, izin, dan penyimpanan token memori", () => {
     );
 
     const img = container.querySelector("img");
+    const namaMerekHarapan = import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
     expect(img).not.toBeNull();
     expect(img).toHaveAttribute("src", "/brand/logo-mark.png");
-    expect(screen.getByRole("link", { name: /Indekos/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: namaMerekHarapan })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Masuk ke Akun" })).toBeInTheDocument();
     expect(localStorage.length).toBe(0);
   });

@@ -3,21 +3,21 @@ import { Kartu } from "@/components/ui/Kartu";
 import { Lencana } from "@/components/ui/Lencana";
 import { usePlatformConfig } from "@/features/platform/usePlatformConfig";
 
-const PRATINJAU_MODUL = [
+const FITUR_JELAJAH_PUBLIK = [
   {
-    judul: "Okupansi & Kontrak",
-    ringkas: "Status kamar dihitung langsung dari kontrak dan masa sewa aktif.",
-    badge: "Otomatis",
+    judul: "Cari wilayah & kos terdekat",
+    ringkas: "Telusuri kos berdasarkan area, kota, atau jarak dari lokasi yang dituju.",
+    label: "Lokasi",
   },
   {
-    judul: "Pembayaran Cepat",
-    ringkas: "Catat pelunasan atau cicilan dalam beberapa ketukan dengan idempotensi.",
-    badge: "Tertib",
+    judul: "Filter harga, tipe, & fasilitas",
+    ringkas: "Bandingkan kamar yang benar-benar masih kosong sebelum menghubungi pemilik.",
+    label: "Filter",
   },
   {
-    judul: "Ledger Kas & Deposit",
-    ringkas: "Riwayat kas bersifat append-only dengan pembalik yang dapat diaudit.",
-    badge: "Transparan",
+    judul: "Jadwalkan survei & pantau Kost Saya",
+    ringkas: "Setelah menghuni, cek kontrak, tagihan bulanan, dan pengumuman di akun yang sama.",
+    label: "Terhubung",
   },
 ] as const;
 
@@ -70,7 +70,7 @@ export function HalamanAwal() {
       </header>
 
       <main id="konten-utama" className="flex-1">
-        {/* Hero mobile-first 1 kolom -> desktop 2 kolom */}
+        {/* Hero: untuk pengguna umum, pencari kos, dan penghuni */}
         <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="min-w-0 space-y-5 lg:col-span-7">
@@ -83,42 +83,35 @@ export function HalamanAwal() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                {awal.tampil_tombol_daftar_pemilik ? (
-                  <Link
-                    to="/daftar-pemilik"
-                    state={{
-                      pesanKonteks:
-                        "Masuk atau buat akun terlebih dahulu untuk mengajukan pendaftaran pemilik kos.",
-                    }}
-                    className={kelasTombolUtama}
-                  >
-                    Daftar sebagai Pemilik Kos
-                  </Link>
-                ) : (
-                  <Link to="/masuk" className={kelasTombolUtama}>
-                    Masuk ke Workspace
-                  </Link>
-                )}
-
+                <Link to="/daftar" className={kelasTombolUtama}>
+                  Daftar Gratis
+                </Link>
                 <Link to="/masuk" className={kelasTombolSekunder}>
                   Masuk
                 </Link>
+              </div>
 
-                {awal.tampil_tombol_aktivasi_penghuni ? (
-                  <Link to="/undangan" className={kelasTombolSekunder}>
+              {awal.tampil_tombol_aktivasi_penghuni ? (
+                <p className="text-sm text-[var(--color-teks-sekunder)]">
+                  Sudah menghuni kos dan menerima tautan undangan?{" "}
+                  <Link
+                    to="/undangan"
+                    className="inline-flex min-h-11 items-center font-medium text-[var(--color-marun)] hover:underline"
+                  >
                     Aktivasi Penghuni &amp; Staf
                   </Link>
-                ) : null}
-              </div>
+                </p>
+              ) : null}
             </div>
 
             <div className="min-w-0 lg:col-span-5">
               <Kartu
-                judul="Alur Kerja Terpadu"
-                subjudul="Dirancang untuk pemilik banyak properti kos maupun penjaga cabang"
+                judul="Jelajah &amp; Pencarian Kos"
+                subjudul="Satu akun mulai sebagai Pengguna: cari kos hingga pantau hunian aktif."
+                aksi={<Lencana varian="netral">Fase Jelajah</Lencana>}
               >
                 <ul className="space-y-3">
-                  {PRATINJAU_MODUL.map((item) => (
+                  {FITUR_JELAJAH_PUBLIK.map((item) => (
                     <li
                       key={item.judul}
                       className="rounded-lg border border-[var(--color-garis)] bg-[var(--color-latar)] p-3"
@@ -127,7 +120,7 @@ export function HalamanAwal() {
                         <p className="text-sm font-semibold text-[var(--color-teks)]">
                           {item.judul}
                         </p>
-                        <Lencana varian="marun">{item.badge}</Lencana>
+                        <Lencana varian="marun">{item.label}</Lencana>
                       </div>
                       <p className="mt-1 text-xs text-[var(--color-teks-sekunder)]">
                         {item.ringkas}
@@ -140,46 +133,63 @@ export function HalamanAwal() {
           </div>
         </section>
 
-        {/* Keunggulan inti dengan grid intrinsik aman zoom */}
-        <section
-          aria-labelledby="judul-keunggulan"
-          className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] py-10 lg:py-14"
-        >
-          <div className="mx-auto w-full max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-1.5">
-              <h2
-                id="judul-keunggulan"
-                className="text-xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-2xl"
-              >
-                Keunggulan Operasional
-              </h2>
-              <p className="text-sm text-[var(--color-teks-sekunder)]">
-                Data kamar, penagihan, dan kas tetap konsisten tanpa duplikasi pencatatan.
-              </p>
-            </div>
+        {/* Section bawah: untuk pemilik kos yang ingin mulai mengelola properti (gaya Buka Toko) */}
+        {awal.tampil_tombol_daftar_pemilik ? (
+          <section
+            aria-labelledby="judul-pemilik-kos"
+            className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] py-10 lg:py-14"
+          >
+            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="max-w-2xl space-y-2">
+                  <Lencana varian="marun">Untuk Pemilik &amp; Pengelola Kos</Lencana>
+                  <h2
+                    id="judul-pemilik-kos"
+                    className="text-xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-2xl"
+                  >
+                    {awal.judul_pemilik || "Punya kos sendiri tapi bingung pencatatan?"}
+                  </h2>
+                  <p className="text-sm text-[var(--color-teks-sekunder)]">
+                    {awal.subjudul_pemilik ||
+                      "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib."}
+                  </p>
+                </div>
 
-            <div
-              className="grid gap-4"
-              style={{
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
-              }}
-            >
-              {awal.daftar_keunggulan.map((poin, idx) => (
-                <Kartu key={`${idx}-${poin}`}>
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-marun-garis)] bg-[var(--color-marun-lembut)] text-xs font-semibold tabular-nums text-[var(--color-marun)]"
-                    >
-                      0{idx + 1}
-                    </span>
-                    <p className="text-sm font-medium text-[var(--color-teks)]">{poin}</p>
-                  </div>
-                </Kartu>
-              ))}
+                <Link
+                  to="/daftar-pemilik"
+                  state={{
+                    pesanKonteks:
+                      "Masuk atau daftar akun terlebih dahulu, lalu lengkapi verifikasi untuk membuka mode Pemilik Kos.",
+                  }}
+                  className={kelasTombolUtama}
+                >
+                  Daftar sebagai Pemilik Kos
+                </Link>
+              </div>
+
+              <div
+                className="grid gap-4"
+                style={{
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
+                }}
+              >
+                {awal.daftar_keunggulan.map((poin, idx) => (
+                  <Kartu key={`${idx}-${poin}`}>
+                    <div className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-marun-garis)] bg-[var(--color-marun-lembut)] text-xs font-semibold tabular-nums text-[var(--color-marun)]"
+                      >
+                        0{idx + 1}
+                      </span>
+                      <p className="text-sm font-medium text-[var(--color-teks)]">{poin}</p>
+                    </div>
+                  </Kartu>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        ) : null}
       </main>
 
       <footer className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)]">
@@ -206,6 +216,12 @@ export function HalamanAwal() {
               className="inline-flex min-h-11 items-center hover:text-[var(--color-teks)]"
             >
               Aktivasi Undangan
+            </Link>
+            <Link
+              to="/daftar-pemilik"
+              className="inline-flex min-h-11 items-center hover:text-[var(--color-teks)]"
+            >
+              Jadi Pemilik Kos
             </Link>
           </div>
         </div>

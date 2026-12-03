@@ -635,6 +635,8 @@ export interface components {
         HalamanAwalConfig: {
             judul: string;
             subjudul: string;
+            judul_pemilik?: string;
+            subjudul_pemilik?: string;
             daftar_keunggulan: string[];
             tampil_tombol_daftar_pemilik: boolean;
             tampil_tombol_aktivasi_penghuni: boolean;

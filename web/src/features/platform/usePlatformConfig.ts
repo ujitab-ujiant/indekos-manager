@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useAuth } from "@/features/auth/authContext";
 import { unwrapApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -12,9 +13,12 @@ export const CONFIG_PLATFORM_DEFAULT: PlatformPublicConfig = {
     logo_url: import.meta.env.VITE_APP_LOGO_URL || "/brand/logo-mark.png",
   },
   halaman_awal: {
-    judul: "Kelola operasional kos lebih tertib",
+    judul: "Temukan kos nyaman sesuai lokasimu",
     subjudul:
-      "Pantau kamar, kontrak, tagihan, pembayaran cepat, dan laporan kas dalam satu workspace.",
+      "Cari kos terdekat, filter wilayah dan harga, cek kamar tersedia, hingga pantau tagihan kos yang sedang dihuni dari satu akun.",
+    judul_pemilik: "Punya kos sendiri tapi bingung pencatatan?",
+    subjudul_pemilik:
+      "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib.",
     daftar_keunggulan: [
       "Status kamar dan okupansi dihitung otomatis",
       "Catat pembayaran dalam beberapa ketukan",
@@ -44,8 +48,19 @@ export function usePlatformConfig(): {
     placeholderData: CONFIG_PLATFORM_DEFAULT,
   });
 
+  const config = query.data ?? CONFIG_PLATFORM_DEFAULT;
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const nama = config.branding.nama?.trim();
+    const slogan = config.branding.slogan?.trim();
+    if (nama) {
+      document.title = slogan ? `${nama} — ${slogan}` : nama;
+    }
+  }, [config.branding.nama, config.branding.slogan]);
+
   return {
-    config: query.data ?? CONFIG_PLATFORM_DEFAULT,
+    config,
     memuat: query.isFetching,
   };
 }

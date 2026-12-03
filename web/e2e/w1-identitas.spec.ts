@@ -37,9 +37,12 @@ async function pasangMockApiW1(page: Page, opsi: MockOpsi = {}) {
           logo_url: "/brand/logo-mark.png",
         },
         halaman_awal: {
-          judul: "Kelola operasional kos lebih tertib",
+          judul: "Temukan kos nyaman sesuai lokasimu",
           subjudul:
-            "Pantau kamar, kontrak, tagihan, pembayaran cepat, dan laporan kas dalam satu workspace.",
+            "Cari kos terdekat, filter wilayah dan harga, cek kamar tersedia, hingga pantau tagihan kos yang sedang dihuni dari satu akun.",
+          judul_pemilik: "Punya kos sendiri tapi bingung pencatatan?",
+          subjudul_pemilik:
+            "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib.",
           daftar_keunggulan: [
             "Status kamar dan okupansi dihitung otomatis",
             "Catat pembayaran dalam beberapa ketukan",
@@ -272,7 +275,10 @@ test("alur publik halaman awal, daftar, verifikasi email, masuk, profil, dan kel
 
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Kelola operasional kos lebih tertib" }),
+    page.getByRole("heading", { name: "Temukan kos nyaman sesuai lokasimu" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Punya kos sendiri tapi bingung pencatatan?" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Daftar Akun" }).first().click();
@@ -302,7 +308,7 @@ test("alur publik halaman awal, daftar, verifikasi email, masuk, profil, dan kel
   await expect(page.getByRole("heading", { name: "Masuk ke Akun" })).toBeVisible();
   await page.getByRole("link", { name: /Indekos Uji/i }).click();
   await expect(
-    page.getByRole("heading", { name: "Kelola operasional kos lebih tertib" }),
+    page.getByRole("heading", { name: "Temukan kos nyaman sesuai lokasimu" }),
   ).toBeVisible();
 });
 

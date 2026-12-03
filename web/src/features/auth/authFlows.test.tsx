@@ -85,8 +85,10 @@ describe("alur halaman awal, autentikasi, 2FA QR, dan perangkat aktif W1", () =>
             logo_url: "/brand/logo-mark.png",
           },
           halaman_awal: {
-            judul: "Kelola Kos Lebih Tenang",
-            subjudul: "Subjudul dari pengaturan platform.",
+            judul: "Temukan Kos Nyaman Uji",
+            subjudul: "Cari kos terdekat dan pantau hunian dari satu akun.",
+            judul_pemilik: "Punya Kos Sendiri Uji?",
+            subjudul_pemilik: "Beralih ke mode Pemilik kapan saja.",
             daftar_keunggulan: ["Poin satu otomatis", "Poin dua cepat"],
             tampil_tombol_daftar_pemilik: true,
             tampil_tombol_aktivasi_penghuni: true,
@@ -103,8 +105,11 @@ describe("alur halaman awal, autentikasi, 2FA QR, dan perangkat aktif W1", () =>
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Kelola Kos Lebih Tenang" }),
+      await screen.findByRole("heading", { name: "Temukan Kos Nyaman Uji" }),
     ).toBeInTheDocument();
+    expect(document.title).toBe("KosMandiri — Slogan Uji Dinamis");
+    expect(screen.getByRole("link", { name: "Daftar Gratis" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Punya Kos Sendiri Uji?" })).toBeInTheDocument();
     expect(screen.getAllByText("KosMandiri").length).toBeGreaterThan(0);
     expect(screen.getByText("Poin satu otomatis")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Daftar sebagai Pemilik Kos" })).toBeInTheDocument();
