@@ -107,7 +107,7 @@ describe("alur halaman awal, autentikasi, 2FA QR, dan perangkat aktif W1", () =>
     expect(
       await screen.findByRole("heading", { name: "Temukan Kos Nyaman Uji" }),
     ).toBeInTheDocument();
-    expect(document.title).toBe("KosMandiri — Slogan Uji Dinamis");
+    expect(document.title).toBe("KosMandiri | Slogan Uji Dinamis");
     expect(screen.getByRole("link", { name: "Daftar Gratis" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Punya Kos Sendiri Uji?" })).toBeInTheDocument();
     expect(screen.getAllByText("KosMandiri").length).toBeGreaterThan(0);

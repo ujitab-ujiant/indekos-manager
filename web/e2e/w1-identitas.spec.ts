@@ -496,6 +496,15 @@ test("audit adaptif viewport (360, 768, 1280) dan skala zoom (80%–150%) tanpa 
         document.documentElement.style.zoom = "1";
       });
     }
+
+    // Pastikan navigasi tablet (768x1024) dan sidebar desktop (1280x800) bebas dead-link
+    if (vp.width === 768) {
+      await page.goto("/");
+      await expect(page.getByRole("navigation", { name: "Navigasi tablet" })).toBeVisible();
+    } else if (vp.width === 1280) {
+      await page.goto("/");
+      await expect(page.getByText("Segera hadir").first()).toBeVisible();
+    }
   }
 
   expect(errors, `Galat konsol/halaman ditemukan: ${errors.join("; ")}`).toEqual([]);
