@@ -11,9 +11,15 @@ import (
 	"syscall"
 	"time"
 
+	"indekos/backend/internal/auth"
 	"indekos/backend/internal/config"
+	"indekos/backend/internal/domain/devadmin"
+	"indekos/backend/internal/domain/identitas"
+	"indekos/backend/internal/domain/onboarding"
+	"indekos/backend/internal/domain/retensi"
 	"indekos/backend/internal/httpx"
 	"indekos/backend/internal/jobs"
+	"indekos/backend/internal/mail"
 	"indekos/backend/internal/storage"
 	"indekos/backend/internal/store"
 	"indekos/backend/webembed"
@@ -39,19 +45,30 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	// Proses API selalu menggunakan peran non-pemilik (AppPool) agar RLS berlaku.
-	db, err := store.NewDB(ctx, cfg.DatabaseURL, "")
+	// AppPool memakai peran non-pemilik (RLS berlaku); AdminPool hanya untuk konsol Dev Admin & undangan/retensi.
+	db, err := store.NewDB(ctx, cfg.DatabaseURL, cfg.DatabaseOwnerURL)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
 
-	if _, err := storage.NewLokal(cfg.StorageLocalDir, cfg.BaseURL, cfg.StorageSigningSecret); err != nil {
+	storeMedia, err := storage.NewLokal(cfg.StorageLocalDir, cfg.BaseURL, cfg.StorageSigningSecret)
+	if err != nil {
 		return err
 	}
+	sandi, err := auth.NewSandiKolom(cfg.KTPEncryptionKey, cfg.KTPHMACKey)
+	if err != nil {
+		return err
+	}
+	tokens, err := auth.NewPembuatToken(cfg.JWTSigningSecret, cfg.BrandName)
+	if err != nil {
+		return err
+	}
+	pengirimMail := mail.NewSMTP(cfg.SMTPAddr, cfg.SMTPFrom, cfg.SMTPUsername, cfg.SMTPPassword)
+	retensiSvc := retensi.NewService(db, storeMedia)
 
-	workers := jobs.DaftarWorkerDasar(logger, nil)
-	riverClient, err := jobs.NewClient(db.AppPool, workers, logger, cfg.RunWorkerInAPI)
+	workers := jobs.DaftarWorker(logger, pengirimMail, retensiSvc.JalankanPembersihan, nil)
+	riverClient, err := jobs.NewClientWithPeriodic(db.AppPool, workers, logger, cfg.RunWorkerInAPI, jobs.JadwalRetensiHarian())
 	if err != nil {
 		return err
 	}
@@ -61,6 +78,10 @@ func run(logger *slog.Logger) error {
 		}
 		logger.Info("worker river aktif di dalam proses api")
 	}
+
+	identitasSvc := identitas.NewService(db, riverClient, tokens, sandi, cfg.BaseURL, cfg.BrandName)
+	onboardingSvc := onboarding.NewService(db, storeMedia, sandi)
+	devadminSvc := devadmin.NewService(db, riverClient, storeMedia, cfg.BrandName, "/brand/logo-mark.png")
 
 	webFS, err := pilihWebFS(cfg.WebDistDir)
 	if err != nil {
@@ -73,6 +94,12 @@ func run(logger *slog.Logger) error {
 		WebFS:          webFS,
 		RateLimitRPS:   cfg.RateLimitRPS,
 		RateLimitBurst: cfg.RateLimitBurst,
+		Tokens:         tokens,
+		Identitas:      identitasSvc,
+		Onboarding:     onboardingSvc,
+		DevAdmin:       devadminSvc,
+		Storage:        storeMedia,
+		CookieSecure:   cfg.CookieSecure,
 	})
 
 	srv := &http.Server{

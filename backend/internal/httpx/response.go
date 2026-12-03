@@ -5,10 +5,18 @@ package httpx
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 
 	"indekos/backend/internal/entitlement"
 )
+
+type domainError interface {
+	error
+	StatusHTTP() int
+	KodeGalat() string
+	DetailGalat() map[string]any
+}
 
 // AppError adalah galat aplikasi terstruktur yang dipetakan ke ErrorResponse.
 type AppError struct {
@@ -66,8 +74,51 @@ func TulisGalat(w http.ResponseWriter, err error) {
 		return
 	}
 
+	var domErr domainError
+	if errors.As(err, &domErr) {
+		var detail *map[string]any
+		if d := domErr.DetailGalat(); len(d) > 0 {
+			detail = &d
+		}
+		status := domErr.StatusHTTP()
+		if status == 0 {
+			status = http.StatusBadRequest
+		}
+		TulisJSON(w, status, ErrorResponse{
+			Kode:   domErr.KodeGalat(),
+			Pesan:  pesanBersihDomain(domErr),
+			Detail: detail,
+		})
+		return
+	}
+
 	TulisJSON(w, http.StatusInternalServerError, ErrorResponse{
 		Kode:  "galat_internal",
 		Pesan: "Terjadi kesalahan pada server",
 	})
+}
+
+func pesanBersihDomain(err domainError) string {
+	// Format Error() pada GalatDomain adalah "<kode>: <pesan>", ambil bagian pesan saja.
+	raw := err.Error()
+	prefix := err.KodeGalat() + ": "
+	if len(raw) > len(prefix) && raw[:len(prefix)] == prefix {
+		return raw[len(prefix):]
+	}
+	return raw
+}
+
+func bacaJSON[T any](w http.ResponseWriter, r *http.Request) (T, bool) {
+	var dst T
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	dec := json.NewDecoder(r.Body)
+	if err := dec.Decode(&dst); err != nil && !errors.Is(err, io.EOF) {
+		TulisGalat(w, &AppError{
+			Status: http.StatusBadRequest,
+			Kode:   "json_tidak_valid",
+			Pesan:  "Format body JSON tidak valid",
+		})
+		return dst, false
+	}
+	return dst, true
 }

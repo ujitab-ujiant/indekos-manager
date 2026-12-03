@@ -9,7 +9,10 @@ import (
 	"time"
 
 	"indekos/backend/internal/config"
+	"indekos/backend/internal/domain/retensi"
 	"indekos/backend/internal/jobs"
+	"indekos/backend/internal/mail"
+	"indekos/backend/internal/storage"
 	"indekos/backend/internal/store"
 )
 
@@ -32,14 +35,21 @@ func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	db, err := store.NewDB(ctx, cfg.DatabaseURL, "")
+	db, err := store.NewDB(ctx, cfg.DatabaseURL, cfg.DatabaseOwnerURL)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
 
-	workers := jobs.DaftarWorkerDasar(logger, nil)
-	riverClient, err := jobs.NewClient(db.AppPool, workers, logger, true)
+	storeMedia, err := storage.NewLokal(cfg.StorageLocalDir, cfg.BaseURL, cfg.StorageSigningSecret)
+	if err != nil {
+		return err
+	}
+	pengirimMail := mail.NewSMTP(cfg.SMTPAddr, cfg.SMTPFrom, cfg.SMTPUsername, cfg.SMTPPassword)
+	retensiSvc := retensi.NewService(db, storeMedia)
+
+	workers := jobs.DaftarWorker(logger, pengirimMail, retensiSvc.JalankanPembersihan, nil)
+	riverClient, err := jobs.NewClientWithPeriodic(db.AppPool, workers, logger, true, jobs.JadwalRetensiHarian())
 	if err != nil {
 		return err
 	}
