@@ -11,10 +11,41 @@ import (
 )
 
 type Akun struct {
+	ID                   pgtype.UUID
+	Nama                 string
+	Email                pgtype.Text
+	Telepon              pgtype.Text
+	CreatedAt            pgtype.Timestamptz
+	PasswordHash         pgtype.Text
+	Status               string
+	PeranPlatform        pgtype.Text
+	EmailTerverifikasiAt pgtype.Timestamptz
+	UpdatedAt            pgtype.Timestamptz
+}
+
+type AkunIdentita struct {
+	ID               pgtype.UUID
+	AkunID           pgtype.UUID
+	Jenis            string
+	Nilai            string
+	MetodeVerifikasi string
+	TerverifikasiAt  pgtype.Timestamptz
+	CreatedAt        pgtype.Timestamptz
+}
+
+type AkunTotp struct {
+	AkunID            pgtype.UUID
+	SecretTerenkripsi []byte
+	Aktif             bool
+	AktifSejak        pgtype.Timestamptz
+	CreatedAt         pgtype.Timestamptz
+}
+
+type AkunTotpCadangan struct {
 	ID        pgtype.UUID
-	Nama      string
-	Email     pgtype.Text
-	Telepon   pgtype.Text
+	AkunID    pgtype.UUID
+	KodeHash  string
+	DipakaiAt pgtype.Timestamptz
 	CreatedAt pgtype.Timestamptz
 }
 
@@ -111,6 +142,24 @@ type KategoriTransaksi struct {
 	Aktif           bool
 }
 
+type KeanggotaanWorkspace struct {
+	ID          pgtype.UUID
+	WorkspaceID pgtype.UUID
+	AkunID      pgtype.UUID
+	PeranSistem string
+	Terkunci    bool
+	Status      string
+	CreatedAt   pgtype.Timestamptz
+}
+
+type KebijakanRetensi struct {
+	Jenis          string
+	MasaSimpanHari int32
+	Keterangan     string
+	Aktif          bool
+	UpdatedAt      pgtype.Timestamptz
+}
+
 type Kontrak struct {
 	ID                   pgtype.UUID
 	WorkspaceID          pgtype.UUID
@@ -198,6 +247,45 @@ type PembayaranAlokasi struct {
 	Jumlah       int64
 }
 
+type PengajuanDokuman struct {
+	ID          pgtype.UUID
+	PengajuanID pgtype.UUID
+	Jenis       string
+	Path        string
+	Mime        string
+	Ukuran      int64
+	Sha256      string
+	DihapusAt   pgtype.Timestamptz
+	CreatedAt   pgtype.Timestamptz
+}
+
+type PengajuanOwner struct {
+	ID                  pgtype.UUID
+	AkunID              pgtype.UUID
+	WorkspaceID         pgtype.UUID
+	Status              string
+	NamaKtp             string
+	JenisPemilik        string
+	AlamatDomisili      string
+	NomorWa             string
+	KtpTerenkripsi      []byte
+	KtpHmac             pgtype.Text
+	NamaProperti        string
+	AlamatProperti      string
+	PerkiraanKamar      int32
+	KontakProperti      string
+	Checklist           []byte
+	ItemRevisi          []byte
+	AlasanKeputusan     string
+	CatatanInternal     string
+	DitinjauOleh        pgtype.UUID
+	DikirimAt           pgtype.Timestamptz
+	DiputuskanAt        pgtype.Timestamptz
+	BerkasDibersihkanAt pgtype.Timestamptz
+	CreatedAt           pgtype.Timestamptz
+	UpdatedAt           pgtype.Timestamptz
+}
+
 type PengaturanPlatform struct {
 	Kunci      string
 	Nilai      []byte
@@ -232,6 +320,14 @@ type Penomoran struct {
 	Terakhir    int32
 }
 
+type PercobaanLogin struct {
+	ID             pgtype.UUID
+	Kunci          string
+	GagalBerturut  int32
+	TerkunciSampai pgtype.Timestamptz
+	TerakhirCobaAt pgtype.Timestamptz
+}
+
 type Properti struct {
 	ID          pgtype.UUID
 	WorkspaceID pgtype.UUID
@@ -255,6 +351,21 @@ type RekeningKa struct {
 	Jenis       string
 	SaldoAwal   int64
 	Aktif       bool
+}
+
+type SesiRefresh struct {
+	ID                pgtype.UUID
+	AkunID            pgtype.UUID
+	KeluargaID        pgtype.UUID
+	TokenHash         string
+	DigantikanOleh    pgtype.UUID
+	UserAgent         string
+	Ip                *netip.Addr
+	Kanal             string
+	KedaluwarsaAt     pgtype.Timestamptz
+	DicabutAt         pgtype.Timestamptz
+	TerakhirDipakaiAt pgtype.Timestamptz
+	CreatedAt         pgtype.Timestamptz
 }
 
 type Tagihan struct {
@@ -299,6 +410,16 @@ type TipeKamar struct {
 	Fasilitas   []string
 }
 
+type TokenSekaliPakai struct {
+	ID            pgtype.UUID
+	AkunID        pgtype.UUID
+	Jenis         string
+	TokenHash     string
+	KedaluwarsaAt pgtype.Timestamptz
+	DipakaiAt     pgtype.Timestamptz
+	CreatedAt     pgtype.Timestamptz
+}
+
 type Transaksi struct {
 	ID           pgtype.UUID
 	WorkspaceID  pgtype.UUID
@@ -324,6 +445,23 @@ type TutupBuku struct {
 	Bulan       pgtype.Date
 	DitutupPada pgtype.Timestamptz
 	DitutupOleh pgtype.UUID
+}
+
+type Undangan struct {
+	ID            pgtype.UUID
+	WorkspaceID   pgtype.UUID
+	Jenis         string
+	TujuanNama    string
+	TujuanEmail   pgtype.Text
+	TujuanTelepon pgtype.Text
+	PeranLabel    string
+	TokenHash     string
+	DibuatOleh    pgtype.UUID
+	DiterimaOleh  pgtype.UUID
+	KedaluwarsaAt pgtype.Timestamptz
+	DiterimaAt    pgtype.Timestamptz
+	DicabutAt     pgtype.Timestamptz
+	CreatedAt     pgtype.Timestamptz
 }
 
 type VDepositSaldo struct {

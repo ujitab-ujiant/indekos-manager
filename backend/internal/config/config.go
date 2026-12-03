@@ -6,6 +6,7 @@ package config
 
 import (
 	"bufio"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -28,11 +29,19 @@ type Config struct {
 	StorageLocalDir      string
 	StorageSigningSecret string
 
+	JWTSigningSecret string
+	KTPEncryptionKey string // hex 64 karakter (32 byte AES-256)
+	KTPHMACKey       string
+	CookieSecure     bool
+
 	RateLimitRPS   float64
 	RateLimitBurst int
 
-	WebDistDir string
-	SMTPAddr   string
+	WebDistDir   string
+	SMTPAddr     string
+	SMTPFrom     string
+	SMTPUsername string
+	SMTPPassword string
 }
 
 // String sengaja tidak menyertakan URL database maupun rahasia.
@@ -63,10 +72,19 @@ func FromEnv() (Config, error) {
 		DatabaseOwnerURL:     os.Getenv("DATABASE_OWNER_URL"),
 		StorageLocalDir:      getenv("STORAGE_LOCAL_DIR", "./storage"),
 		StorageSigningSecret: os.Getenv("STORAGE_SIGNING_SECRET"),
+		JWTSigningSecret:     os.Getenv("JWT_SIGNING_SECRET"),
+		KTPEncryptionKey:     os.Getenv("KTP_ENCRYPTION_KEY"),
+		KTPHMACKey:           os.Getenv("KTP_HMAC_KEY"),
 		WebDistDir:           os.Getenv("WEB_DIST_DIR"),
 		SMTPAddr:             getenv("SMTP_ADDR", "localhost:1025"),
+		SMTPFrom:             getenv("SMTP_FROM", "no-reply@indekos.local"),
+		SMTPUsername:         os.Getenv("SMTP_USERNAME"),
+		SMTPPassword:         os.Getenv("SMTP_PASSWORD"),
 	}
 	var err error
+	if c.CookieSecure, err = getbool("COOKIE_SECURE", c.Env != "development"); err != nil {
+		return Config{}, err
+	}
 	if c.RunWorkerInAPI, err = getbool("RUN_WORKER_IN_API", true); err != nil {
 		return Config{}, err
 	}
@@ -92,6 +110,15 @@ func (c Config) validate() error {
 	}
 	if len(c.StorageSigningSecret) < 32 {
 		errs = append(errs, errors.New("STORAGE_SIGNING_SECRET wajib diisi (minimal 32 karakter)"))
+	}
+	if len(c.JWTSigningSecret) < 32 {
+		errs = append(errs, errors.New("JWT_SIGNING_SECRET wajib diisi (minimal 32 karakter)"))
+	}
+	if rawKey, err := hex.DecodeString(c.KTPEncryptionKey); err != nil || len(rawKey) != 32 {
+		errs = append(errs, errors.New("KTP_ENCRYPTION_KEY wajib hex 64 karakter (32 byte AES-256)"))
+	}
+	if len(c.KTPHMACKey) < 32 {
+		errs = append(errs, errors.New("KTP_HMAC_KEY wajib diisi (minimal 32 karakter)"))
 	}
 	if c.RateLimitRPS <= 0 || c.RateLimitBurst <= 0 {
 		errs = append(errs, errors.New("RATE_LIMIT_RPS dan RATE_LIMIT_BURST harus > 0"))

@@ -30,11 +30,21 @@ type Entri struct {
 // CatatTx menulis audit log di dalam transaksi domain yang sudah aktif sehingga
 // audit selalu batal bersama transaksi bila terjadi rollback.
 func CatatTx(ctx context.Context, q *store.Queries, e Entri) (pgtype.UUID, error) {
-	if q == nil {
-		return pgtype.UUID{}, errors.New("queries tidak boleh nil")
-	}
 	if !e.WorkspaceID.Valid {
 		return pgtype.UUID{}, errors.New("workspace_id audit wajib valid")
+	}
+	return catatTx(ctx, q, e)
+}
+
+// CatatPlatformTx menulis audit log tingkat platform (workspace_id opsional/null)
+// dari dalam transaksi AdminPool (misalnya konsol Dev Admin atau job retensi).
+func CatatPlatformTx(ctx context.Context, q *store.Queries, e Entri) (pgtype.UUID, error) {
+	return catatTx(ctx, q, e)
+}
+
+func catatTx(ctx context.Context, q *store.Queries, e Entri) (pgtype.UUID, error) {
+	if q == nil {
+		return pgtype.UUID{}, errors.New("queries tidak boleh nil")
 	}
 	if e.Aksi == "" {
 		return pgtype.UUID{}, errors.New("aksi audit wajib diisi")

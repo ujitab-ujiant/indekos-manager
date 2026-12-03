@@ -35,6 +35,21 @@ func (db *DB) WithWorkspaceTx(
 	})
 }
 
+// WithAppTx membuka transaksi pada AppPool (peran non-pemilik) tanpa menyetel
+// app.workspace_id. Dipakai hanya untuk tabel identitas global dan onboarding
+// pra-workspace; seluruh tabel domain ber-RLS tetap tersembunyi.
+func (db *DB) WithAppTx(
+	ctx context.Context,
+	fn func(ctx context.Context, q *Queries, tx pgx.Tx) error,
+) error {
+	if db == nil || db.AppPool == nil {
+		return errors.New("app pool database belum tersedia")
+	}
+	return runInTx(ctx, db.AppPool, func(tx pgx.Tx) error {
+		return fn(ctx, New(tx), tx)
+	})
+}
+
 // WithAdminTx membuka transaksi pada AdminPool (peran pemilik yang melewati RLS).
 // Hanya digunakan untuk migrasi dan konsol Dev Admin.
 func (db *DB) WithAdminTx(
