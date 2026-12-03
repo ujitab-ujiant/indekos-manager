@@ -38,6 +38,8 @@ type BrandingConfig struct {
 type HalamanAwalConfig struct {
 	Judul                        string   `json:"judul"`
 	Subjudul                     string   `json:"subjudul"`
+	JudulPemilik                 string   `json:"judul_pemilik,omitempty"`
+	SubjudulPemilik              string   `json:"subjudul_pemilik,omitempty"`
 	DaftarKeunggulan             []string `json:"daftar_keunggulan"`
 	TampilTombolDaftarPemilik    bool     `json:"tampil_tombol_daftar_pemilik"`
 	TampilTombolAktivasiPenghuni bool     `json:"tampil_tombol_aktivasi_penghuni"`

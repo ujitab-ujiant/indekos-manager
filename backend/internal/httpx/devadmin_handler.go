@@ -32,6 +32,15 @@ func (h *APIHandler) GetPlatformConfig(w http.ResponseWriter, r *http.Request) {
 	if keunggulan == nil {
 		keunggulan = []string{}
 	}
+	var judulPemilikPtr, subjudulPemilikPtr *string
+	if strings.TrimSpace(cfg.HalamanAwal.JudulPemilik) != "" {
+		v := cfg.HalamanAwal.JudulPemilik
+		judulPemilikPtr = &v
+	}
+	if strings.TrimSpace(cfg.HalamanAwal.SubjudulPemilik) != "" {
+		v := cfg.HalamanAwal.SubjudulPemilik
+		subjudulPemilikPtr = &v
+	}
 	TulisJSON(w, http.StatusOK, PlatformPublicConfig{
 		Branding: BrandingConfig{
 			Nama:    cfg.Branding.Nama,
@@ -41,6 +50,8 @@ func (h *APIHandler) GetPlatformConfig(w http.ResponseWriter, r *http.Request) {
 		HalamanAwal: HalamanAwalConfig{
 			Judul:                        cfg.HalamanAwal.Judul,
 			Subjudul:                     cfg.HalamanAwal.Subjudul,
+			JudulPemilik:                 judulPemilikPtr,
+			SubjudulPemilik:              subjudulPemilikPtr,
 			DaftarKeunggulan:             keunggulan,
 			TampilTombolDaftarPemilik:    cfg.HalamanAwal.TampilTombolDaftarPemilik,
 			TampilTombolAktivasiPenghuni: cfg.HalamanAwal.TampilTombolAktivasiPenghuni,

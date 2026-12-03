@@ -748,6 +748,10 @@ components:
           type: string
         subjudul:
           type: string
+        judul_pemilik:
+          type: string
+        subjudul_pemilik:
+          type: string
         daftar_keunggulan:
           type: array
           items:

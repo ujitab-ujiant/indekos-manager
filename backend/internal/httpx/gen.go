@@ -261,7 +261,9 @@ type ErrorResponse struct {
 type HalamanAwalConfig struct {
 	DaftarKeunggulan             []string `json:"daftar_keunggulan"`
 	Judul                        string   `json:"judul"`
+	JudulPemilik                 *string  `json:"judul_pemilik,omitempty"`
 	Subjudul                     string   `json:"subjudul"`
+	SubjudulPemilik              *string  `json:"subjudul_pemilik,omitempty"`
 	TampilTombolAktivasiPenghuni bool     `json:"tampil_tombol_aktivasi_penghuni"`
 	TampilTombolDaftarPemilik    bool     `json:"tampil_tombol_daftar_pemilik"`
 }

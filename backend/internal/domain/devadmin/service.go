@@ -61,8 +61,10 @@ func (s *Service) AmbilKonfigurasiPublik(ctx context.Context) (KonfigurasiPublik
 			LogoURL: s.defaultLogoURL,
 		},
 		HalamanAwal: HalamanAwalConfig{
-			Judul:                        "Kelola operasional kos lebih tertib",
-			Subjudul:                     "Pantau kamar, kontrak, tagihan, pembayaran cepat, dan laporan kas dalam satu workspace.",
+			Judul:                        "Temukan kos nyaman sesuai lokasimu",
+			Subjudul:                     "Cari kos terdekat, filter wilayah dan harga, cek kamar tersedia, hingga pantau tagihan kos yang sedang dihuni dari satu akun.",
+			JudulPemilik:                 "Punya kos sendiri tapi bingung pencatatan?",
+			SubjudulPemilik:              "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib.",
 			DaftarKeunggulan:             []string{"Status kamar dan okupansi dihitung otomatis", "Catat pembayaran dalam beberapa ketukan", "Laporan kas append-only dan deposit terpantau"},
 			TampilTombolDaftarPemilik:    true,
 			TampilTombolAktivasiPenghuni: true,
@@ -88,8 +90,22 @@ func (s *Service) AmbilKonfigurasiPublik(ctx context.Context) (KonfigurasiPublik
 			var h HalamanAwalConfig
 			if json.Unmarshal(raw, &h) == nil {
 				if strings.TrimSpace(h.Judul) != "" {
-					cfg.HalamanAwal = h
+					cfg.HalamanAwal.Judul = h.Judul
 				}
+				if strings.TrimSpace(h.Subjudul) != "" {
+					cfg.HalamanAwal.Subjudul = h.Subjudul
+				}
+				if strings.TrimSpace(h.JudulPemilik) != "" {
+					cfg.HalamanAwal.JudulPemilik = h.JudulPemilik
+				}
+				if strings.TrimSpace(h.SubjudulPemilik) != "" {
+					cfg.HalamanAwal.SubjudulPemilik = h.SubjudulPemilik
+				}
+				if len(h.DaftarKeunggulan) > 0 {
+					cfg.HalamanAwal.DaftarKeunggulan = h.DaftarKeunggulan
+				}
+				cfg.HalamanAwal.TampilTombolDaftarPemilik = h.TampilTombolDaftarPemilik
+				cfg.HalamanAwal.TampilTombolAktivasiPenghuni = h.TampilTombolAktivasiPenghuni
 			}
 		}
 		return nil
