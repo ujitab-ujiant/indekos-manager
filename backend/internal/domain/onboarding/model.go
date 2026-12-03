@@ -32,9 +32,9 @@ type GalatDomain struct {
 	Detail map[string]any
 }
 
-func (g *GalatDomain) Error() string              { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
-func (g *GalatDomain) StatusHTTP() int            { return g.Status }
-func (g *GalatDomain) KodeGalat() string          { return g.Kode }
+func (g *GalatDomain) Error() string               { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
+func (g *GalatDomain) StatusHTTP() int             { return g.Status }
+func (g *GalatDomain) KodeGalat() string           { return g.Kode }
 func (g *GalatDomain) DetailGalat() map[string]any { return g.Detail }
 
 // AturanDokumenVerifikasi membaca konfigurasi dokumen dari pengaturan_platform.
@@ -57,16 +57,16 @@ func AturanDefault() AturanDokumenVerifikasi {
 }
 
 type InputSimpanDraf struct {
-	AkunID          pgtype.UUID
-	NamaKTP         string
-	JenisPemilik    string
-	AlamatDomisili  string
-	NomorWA         string
-	NomorKTP        string // opsional saat update bila tidak diubah
-	NamaProperti    string
-	AlamatProperti  string
-	PerkiraanKamar  int32
-	KontakProperti  string
+	AkunID         pgtype.UUID
+	NamaKTP        string
+	JenisPemilik   string
+	AlamatDomisili string
+	NomorWA        string
+	NomorKTP       string // opsional saat update bila tidak diubah
+	NamaProperti   string
+	AlamatProperti string
+	PerkiraanKamar int32
+	KontakProperti string
 }
 
 type Dokumen struct {

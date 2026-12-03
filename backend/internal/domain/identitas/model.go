@@ -44,9 +44,9 @@ type GalatDomain struct {
 	Detail map[string]any
 }
 
-func (g *GalatDomain) Error() string      { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
-func (g *GalatDomain) StatusHTTP() int    { return g.Status }
-func (g *GalatDomain) KodeGalat() string  { return g.Kode }
+func (g *GalatDomain) Error() string               { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
+func (g *GalatDomain) StatusHTTP() int             { return g.Status }
+func (g *GalatDomain) KodeGalat() string           { return g.Kode }
 func (g *GalatDomain) DetailGalat() map[string]any { return g.Detail }
 
 // RingkasanAkun adalah representasi aman profil akun (tanpa password atau secret).
@@ -87,14 +87,14 @@ type HasilSesi struct {
 }
 
 type SesiPerangkat struct {
-	ID               pgtype.UUID
-	Kanal            string
-	UserAgent        string
-	IP               string
-	DibuatAt         time.Time
-	TerakhirDipakai  *time.Time
-	KedaluwarsaAt    time.Time
-	SesiSaatIni      bool
+	ID              pgtype.UUID
+	Kanal           string
+	UserAgent       string
+	IP              string
+	DibuatAt        time.Time
+	TerakhirDipakai *time.Time
+	KedaluwarsaAt   time.Time
+	SesiSaatIni     bool
 }
 
 type InputDaftar struct {

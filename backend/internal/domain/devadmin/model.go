@@ -24,9 +24,9 @@ type GalatDomain struct {
 	Detail map[string]any
 }
 
-func (g *GalatDomain) Error() string              { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
-func (g *GalatDomain) StatusHTTP() int            { return g.Status }
-func (g *GalatDomain) KodeGalat() string          { return g.Kode }
+func (g *GalatDomain) Error() string               { return fmt.Sprintf("%s: %s", g.Kode, g.Pesan) }
+func (g *GalatDomain) StatusHTTP() int             { return g.Status }
+func (g *GalatDomain) KodeGalat() string           { return g.Kode }
 func (g *GalatDomain) DetailGalat() map[string]any { return g.Detail }
 
 type BrandingConfig struct {
@@ -49,16 +49,16 @@ type KonfigurasiPublik struct {
 }
 
 type RingkasanPengajuan struct {
-	ID              pgtype.UUID
-	PemohonNama     string
-	PemohonEmail    string
-	Status          string
-	NamaProperti    string
-	AlamatProperti  string
-	PerkiraanKamar  int32
-	UmurJam         float64
-	DikirimAt       *time.Time
-	DibuatAt        time.Time
+	ID             pgtype.UUID
+	PemohonNama    string
+	PemohonEmail   string
+	Status         string
+	NamaProperti   string
+	AlamatProperti string
+	PerkiraanKamar int32
+	UmurJam        float64
+	DikirimAt      *time.Time
+	DibuatAt       time.Time
 }
 
 type SinyalDuplikat struct {

@@ -81,6 +81,8 @@ func BuatDuaWorkspace(t *testing.T, db *store.DB) (wsA, wsB pgtype.UUID) {
 		defer ccancel()
 		_ = db.WithAdminTx(cctx, func(ctx context.Context, _ *store.Queries, tx pgx.Tx) error {
 			for _, q := range []string{
+				"delete from undangan where workspace_id = any($1)",
+				"delete from keanggotaan_workspace where workspace_id = any($1)",
 				"delete from audit_log where workspace_id = any($1)",
 				"delete from entitlement_override where workspace_id = any($1)",
 				"delete from langganan where workspace_id = any($1)",

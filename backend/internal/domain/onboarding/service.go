@@ -95,17 +95,17 @@ func (s *Service) SimpanDraf(ctx context.Context, in InputSimpanDraf) (Pengajuan
 		terbaru, findErr := q.AmbilPengajuanOwnerTerbaru(ctx, in.AkunID)
 		if errors.Is(findErr, pgx.ErrNoRows) {
 			created, err := q.BuatPengajuanOwnerDraf(ctx, store.BuatPengajuanOwnerDrafParams{
-				AkunID:          in.AkunID,
-				NamaKtp:         strings.TrimSpace(in.NamaKTP),
-				JenisPemilik:    in.JenisPemilik,
-				AlamatDomisili:  strings.TrimSpace(in.AlamatDomisili),
-				NomorWa:         normWA,
-				KtpTerenkripsi:  ktpEnc,
-				KtpHmac:         ktpHMAC,
-				NamaProperti:    strings.TrimSpace(in.NamaProperti),
-				AlamatProperti:  strings.TrimSpace(in.AlamatProperti),
-				PerkiraanKamar:  in.PerkiraanKamar,
-				KontakProperti:  strings.TrimSpace(in.KontakProperti),
+				AkunID:         in.AkunID,
+				NamaKtp:        strings.TrimSpace(in.NamaKTP),
+				JenisPemilik:   in.JenisPemilik,
+				AlamatDomisili: strings.TrimSpace(in.AlamatDomisili),
+				NomorWa:        normWA,
+				KtpTerenkripsi: ktpEnc,
+				KtpHmac:        ktpHMAC,
+				NamaProperti:   strings.TrimSpace(in.NamaProperti),
+				AlamatProperti: strings.TrimSpace(in.AlamatProperti),
+				PerkiraanKamar: in.PerkiraanKamar,
+				KontakProperti: strings.TrimSpace(in.KontakProperti),
 			})
 			if err != nil {
 				return fmt.Errorf("buat draf pengajuan: %w", err)

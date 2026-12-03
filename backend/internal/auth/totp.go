@@ -41,9 +41,9 @@ func ValidasiKodeTOTP(kode, secretBase32 string, sekarang time.Time) bool {
 		return false
 	}
 	ok, err := totp.ValidateCustom(bersih, secretBase32, sekarang.UTC(), totp.ValidateOpts{
-		Period:    30,
-		Skew:      1,
-		Digits:    6,
+		Period: 30,
+		Skew:   1,
+		Digits: 6,
 	})
 	return err == nil && ok
 }
