@@ -36,7 +36,7 @@ export function KerangkaAuth({
         <div className="text-center">
           <Link
             to="/"
-            className="mb-3 inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-[var(--color-garis)] bg-[var(--color-permukaan)] px-3.5 py-2 shadow-xs transition-colors hover:bg-[var(--color-permukaan-halus)]"
+            className="mb-3 inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-[var(--color-garis)] bg-[var(--color-permukaan)] px-3.5 py-2 transition-colors hover:bg-[var(--color-permukaan-halus)] active:translate-y-px"
           >
             <img
               src={logoUrl}
@@ -46,9 +46,11 @@ export function KerangkaAuth({
               decoding="async"
               className="h-7 w-7 shrink-0 object-contain"
             />
-            <span className="text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</span>
+            <span className="font-display text-sm font-semibold text-[var(--color-teks)]">
+              {namaMerek}
+            </span>
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--color-teks)]">
+          <h1 className="font-display text-[clamp(1.5rem,1.25rem+1vw,1.875rem)] font-semibold tracking-tight text-[var(--color-teks)]">
             {judul}
           </h1>
           {subjudul ? (

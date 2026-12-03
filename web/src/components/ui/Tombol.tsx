@@ -13,12 +13,13 @@ export interface TombolProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const gayaVarian: Record<VarianTombol, string> = {
   utama:
-    "bg-[var(--color-marun)] text-white hover:bg-[var(--color-marun-hover)] border border-transparent",
+    "bg-[var(--color-marun)] text-white hover:bg-[var(--color-marun-hover)] active:bg-[#52101e] active:translate-y-px border border-transparent",
   sekunder:
-    "bg-[var(--color-permukaan)] text-[var(--color-teks)] border border-[var(--color-garis-tegas)] hover:bg-[var(--color-permukaan-halus)]",
+    "bg-[var(--color-permukaan)] text-[var(--color-teks)] border border-[var(--color-garis-tegas)] hover:bg-[var(--color-permukaan-halus)] active:bg-[var(--color-garis)] active:translate-y-px",
   halus:
-    "bg-transparent text-[var(--color-teks-sekunder)] border border-transparent hover:bg-[var(--color-permukaan-halus)]",
-  bahaya: "bg-[var(--color-bahaya)] text-white border border-transparent hover:opacity-90",
+    "bg-transparent text-[var(--color-teks-sekunder)] border border-transparent hover:bg-[var(--color-permukaan-halus)] hover:text-[var(--color-teks)] active:bg-[var(--color-garis)] active:translate-y-px",
+  bahaya:
+    "bg-[var(--color-bahaya)] text-white border border-transparent hover:bg-[#991b1b] active:bg-[#7f1d1d] active:translate-y-px",
 };
 
 export function Tombol({

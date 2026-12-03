@@ -16,9 +16,7 @@ export function PemilihMode({ ringkas = false }: { ringkas?: boolean }) {
       <label
         htmlFor={selectId}
         className={
-          ringkas
-            ? "visually-hidden"
-            : "text-xs font-medium uppercase tracking-wide text-[var(--color-teks-sekunder)]"
+          ringkas ? "visually-hidden" : "text-xs font-medium text-[var(--color-teks-sekunder)]"
         }
       >
         Mode aktif

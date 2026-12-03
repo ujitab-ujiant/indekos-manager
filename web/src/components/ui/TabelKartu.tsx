@@ -46,7 +46,7 @@ export function TabelKartu<T>({
         <caption id={captionId} className="visually-hidden">
           {keterangan}
         </caption>
-        <thead className="bg-[var(--color-permukaan-halus)] text-xs font-semibold uppercase tracking-wide text-[var(--color-teks-sekunder)]">
+        <thead className="bg-[var(--color-permukaan-halus)] text-xs font-semibold text-[var(--color-teks-sekunder)]">
           <tr>
             <th scope="col" className="border-b border-[var(--color-garis)] px-4 py-3">
               {kolomUtama.judul}

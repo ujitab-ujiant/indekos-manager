@@ -1,33 +1,39 @@
 @theme {
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, "Times New Roman",
+    serif;
   --font-sans:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
 
-  /* Netral bersih (dominan 90%) */
-  --color-latar: #f8f9fa;
+  /* Netral kertas linen hangat (dominan 90%) */
+  --color-latar: #faf8f5;
   --color-permukaan: #ffffff;
-  --color-permukaan-halus: #f2f4f7;
-  --color-garis: #e4e7ec;
-  --color-garis-tegas: #d0d5dd;
+  --color-permukaan-halus: #f3efe9;
+  --color-garis: #e5dfd6;
+  /* Kontras batas kontrol >= 3.0:1 pada #FFFFFF (3.77:1) dan #FAF8F5 (3.56:1) */
+  --color-garis-tegas: #8c8275;
   --color-teks: #1c1917;
   --color-teks-sekunder: #57534e;
-  --color-teks-redup: #78716c;
+  /* Lulus AA 4.5:1 baik di #FAF8F5 maupun #F3EFE9 (5.48:1) */
+  --color-teks-redup: #665f58;
 
-  /* Marun elegan (aksen utama ~8%) */
+  /* Marun bata (aksen utama ~8%, keputusan primer) */
   --color-marun: #7c1d30;
   --color-marun-hover: #631525;
   --color-marun-lembut: #fdf2f4;
-  --color-marun-garis: #f3cdd4;
+  --color-marun-garis: #efc2cb;
 
-  /* Emas redup (aksen ~2%, kontras AA > 5:1 di latar terang) */
+  /* Kuningan hangat (aksen sekunder ~2%) */
   --color-emas: #855808;
-  --color-emas-dekor: #c89b3c;
+  --color-emas-dekor: #b8892c;
   --color-emas-lembut: #fef7e6;
-  --color-emas-garis: #f1dca3;
+  --color-emas-garis: #ebd294;
 
-  /* Semantik tenang */
+  /* Semantik terukur WCAG AA */
   --color-sukses: #15803d;
   --color-sukses-lembut: #f0fdf4;
-  --color-peringatan: #a16207;
+  --color-peringatan: #854d0e;
   --color-peringatan-lembut: #fefce8;
   --color-bahaya: #b91c1c;
   --color-bahaya-lembut: #fef2f2;
