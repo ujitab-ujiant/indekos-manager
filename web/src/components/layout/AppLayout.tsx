@@ -105,7 +105,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const sloganMerek = config.branding.slogan || "Manajemen Kos SaaS";
 
   const semuaMenu: MenuItem[] = modeAktif ? ambilMenuMode(modeAktif.tipe, izin) : [];
-  const menuBottomBar = semuaMenu.filter((m) => m.utamaDiHp).slice(0, 4);
+  const menuAktif = semuaMenu.filter((m) => !m.segeraHadir);
+  const menuBottomBar = menuAktif.filter((m) => m.utamaDiHp).slice(0, 4);
 
   const grupOrder = Array.from(new Set(semuaMenu.map((m) => m.grup)));
 
@@ -113,12 +114,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-[var(--color-latar)] text-[var(--color-teks)] lg:flex">
       <a
         href="#konten-utama"
-        className="visually-hidden fixed top-2 left-2 z-50 rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white shadow-md"
+        className="visually-hidden fixed top-2 left-2 z-50 rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white"
       >
         Langsung ke konten utama
       </a>
 
-      {/* Sidebar untuk layar lebar (>= 1024px) */}
+      {/* Sidebar untuk layar desktop (>= 1024px) */}
       <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--color-garis)] lg:bg-[var(--color-permukaan)]">
         <div className="border-b border-[var(--color-garis)] px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -133,7 +134,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
               />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</p>
+              <p className="font-display truncate text-sm font-semibold text-[var(--color-teks)]">
+                {namaMerek}
+              </p>
               <p className="truncate text-xs text-[var(--color-teks-sekunder)]">{sloganMerek}</p>
             </div>
           </div>
@@ -145,7 +148,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <nav aria-label="Navigasi utama" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
           {grupOrder.map((grup) => (
             <div key={grup}>
-              <p className="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--color-teks-redup)]">
+              <p className="mb-1.5 px-2.5 text-xs font-semibold text-[var(--color-teks-redup)]">
                 {grup}
               </p>
               <ul className="space-y-1">
@@ -153,21 +156,36 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   .filter((m) => m.grup === grup)
                   .map((item) => (
                     <li key={item.kunci}>
-                      <NavLink
-                        to={item.path}
-                        end={item.path === "/"}
-                        className={({ isActive }) =>
-                          [
-                            "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                            isActive
-                              ? "bg-[var(--color-marun-lembut)] text-[var(--color-marun)]"
-                              : "text-[var(--color-teks-sekunder)] hover:bg-[var(--color-permukaan-halus)] hover:text-[var(--color-teks)]",
-                          ].join(" ")
-                        }
-                      >
-                        <IkonNav jenis={item.ikon} />
-                        <span>{item.label}</span>
-                      </NavLink>
+                      {item.segeraHadir ? (
+                        <div
+                          aria-disabled="true"
+                          className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-[var(--color-teks-redup)]"
+                        >
+                          <span className="flex min-w-0 items-center gap-3">
+                            <IkonNav jenis={item.ikon} />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          <span className="shrink-0 rounded-md border border-[var(--color-garis)] bg-[var(--color-latar)] px-1.5 py-0.5 text-[11px] font-medium">
+                            Segera hadir
+                          </span>
+                        </div>
+                      ) : (
+                        <NavLink
+                          to={item.path}
+                          end={item.path === "/"}
+                          className={({ isActive }) =>
+                            [
+                              "flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 py-2 text-sm font-medium transition-colors",
+                              isActive
+                                ? "border-[var(--color-marun)] bg-[var(--color-marun-lembut)] text-[var(--color-marun)]"
+                                : "border-transparent text-[var(--color-teks-sekunder)] hover:bg-[var(--color-permukaan-halus)] hover:text-[var(--color-teks)] active:bg-[var(--color-garis)]",
+                            ].join(" ")
+                          }
+                        >
+                          <IkonNav jenis={item.ikon} />
+                          <span>{item.label}</span>
+                        </NavLink>
+                      )}
                     </li>
                   ))}
               </ul>
@@ -185,8 +203,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Area Utama */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Header Mobile (< 1024px) + Bar Atas Desktop */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--color-garis)] bg-[var(--color-permukaan)] px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] lg:px-8">
+        {/* Header HP (< 768px), Tablet (768px-1023px), dan Desktop (>= 1024px) */}
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-garis)] bg-[var(--color-permukaan)] px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top,0px))] lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-garis)] bg-white p-1">
               <img
@@ -199,14 +217,41 @@ export function AppLayout({ children }: { children: ReactNode }) {
               />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</p>
+              <p className="font-display truncate text-sm font-semibold text-[var(--color-teks)]">
+                {namaMerek}
+              </p>
               {modeAktif ? (
-                <p className="truncate text-xs text-[var(--color-teks-sekunder)]">
+                <p className="truncate text-xs text-[var(--color-teks-sekunder)] md:hidden">
                   {modeAktif.label}
                 </p>
               ) : null}
             </div>
           </div>
+
+          {/* Navigasi horizontal khusus Tablet (768px-1023px) agar tidak terperangkap di bottom bar */}
+          <nav
+            aria-label="Navigasi tablet"
+            className="hidden flex-wrap items-center gap-1 md:flex lg:hidden"
+          >
+            {menuAktif.map((item) => (
+              <NavLink
+                key={item.kunci}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  [
+                    "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-[var(--color-marun-lembut)] text-[var(--color-marun)]"
+                      : "text-[var(--color-teks-sekunder)] hover:bg-[var(--color-permukaan-halus)] hover:text-[var(--color-teks)]",
+                  ].join(" ")
+                }
+              >
+                <IkonNav jenis={item.ikon} />
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </nav>
 
           <div className="hidden lg:block">
             <p className="text-sm font-medium text-[var(--color-teks-sekunder)]">
@@ -215,9 +260,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <div className="hidden w-48 md:block lg:hidden">
+              <PemilihMode ringkas />
+            </div>
             <NavLink
               to="/profil"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--color-garis)] px-3 py-1.5 text-xs font-medium text-[var(--color-teks)] hover:bg-[var(--color-permukaan-halus)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--color-garis-tegas)] px-3 py-1.5 text-xs font-medium text-[var(--color-teks)] transition-colors hover:bg-[var(--color-permukaan-halus)] active:bg-[var(--color-garis)] md:hidden lg:inline-flex"
             >
               <IkonNav jenis="profil" />
               <span>Profil</span>
@@ -227,16 +275,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <main
           id="konten-utama"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-8"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 md:pb-8 lg:px-8 lg:py-7"
         >
           {children}
         </main>
       </div>
 
-      {/* Bottom Bar untuk HP (< 1024px) */}
+      {/* Bottom Bar khusus HP (< 768px) */}
       <nav
         aria-label="Navigasi bawah"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom,0px))] md:hidden"
       >
         <ul className="mx-auto flex max-w-md items-stretch justify-around gap-1">
           {menuBottomBar.map((item) => (

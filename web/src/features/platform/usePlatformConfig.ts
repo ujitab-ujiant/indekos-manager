@@ -55,7 +55,7 @@ export function usePlatformConfig(): {
     const nama = config.branding.nama?.trim();
     const slogan = config.branding.slogan?.trim();
     if (nama) {
-      document.title = slogan ? `${nama} — ${slogan}` : nama;
+      document.title = slogan ? `${nama} | ${slogan}` : nama;
     }
   }, [config.branding.nama, config.branding.slogan]);
 

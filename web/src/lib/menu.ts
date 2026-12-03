@@ -18,11 +18,12 @@ export interface MenuItem {
   ikon: IkonMenu;
   permissionWajib?: string;
   utamaDiHp?: boolean;
+  segeraHadir?: boolean;
 }
 
 /**
  * Daftar menu sementara bertipe identik dengan kontrak GET /api/v1/me/menu (W2).
- * Seluruh navigasi dirender dari data ini dan disaring lewat izin aktif.
+ * Rute fase berikutnya ditandai segeraHadir agar tidak tampil sebagai tautan mati (R-24).
  */
 export function ambilMenuMode(tipe: ModeTipe, izinSet: ReadonlySet<string>): MenuItem[] {
   const katalog: Record<ModeTipe, MenuItem[]> = {
@@ -36,20 +37,28 @@ export function ambilMenuMode(tipe: ModeTipe, izinSet: ReadonlySet<string>): Men
         utamaDiHp: true,
       },
       {
-        kunci: "jelajah",
-        label: "Jelajah",
-        path: "/jelajah",
+        kunci: "daftar_pemilik",
+        label: "Daftar Pemilik",
+        path: "/daftar-pemilik",
         grup: "Utama",
         ikon: "kamar",
         utamaDiHp: true,
       },
       {
+        kunci: "jelajah",
+        label: "Jelajah",
+        path: "/jelajah",
+        grup: "Fase Berikutnya",
+        ikon: "kamar",
+        segeraHadir: true,
+      },
+      {
         kunci: "kost_saya",
         label: "Kost Saya",
         path: "/kost-saya",
-        grup: "Hunian",
+        grup: "Fase Berikutnya",
         ikon: "penghuni",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "profil",
@@ -73,28 +82,28 @@ export function ambilMenuMode(tipe: ModeTipe, izinSet: ReadonlySet<string>): Men
         kunci: "kamar",
         label: "Kamar",
         path: "/kamar",
-        grup: "Operasional",
+        grup: "Segera Hadir (W2-W4)",
         ikon: "kamar",
         permissionWajib: "kamar.view",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "kontrak",
         label: "Penghuni",
         path: "/penghuni",
-        grup: "Operasional",
+        grup: "Segera Hadir (W2-W4)",
         ikon: "penghuni",
         permissionWajib: "kontrak.view",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "pembayaran",
         label: "Pembayaran",
         path: "/pembayaran",
-        grup: "Keuangan",
+        grup: "Segera Hadir (W2-W4)",
         ikon: "keuangan",
         permissionWajib: "pembayaran.view",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "profil",
@@ -102,7 +111,7 @@ export function ambilMenuMode(tipe: ModeTipe, izinSet: ReadonlySet<string>): Men
         path: "/profil",
         grup: "Akun",
         ikon: "profil",
-        utamaDiHp: false,
+        utamaDiHp: true,
       },
     ],
     staf: [
@@ -118,19 +127,19 @@ export function ambilMenuMode(tipe: ModeTipe, izinSet: ReadonlySet<string>): Men
         kunci: "kamar",
         label: "Kamar",
         path: "/kamar",
-        grup: "Operasional",
+        grup: "Segera Hadir (W2-W4)",
         ikon: "kamar",
         permissionWajib: "kamar.view",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "pembayaran",
         label: "Pembayaran",
         path: "/pembayaran",
-        grup: "Keuangan",
+        grup: "Segera Hadir (W2-W4)",
         ikon: "keuangan",
         permissionWajib: "pembayaran.view",
-        utamaDiHp: true,
+        segeraHadir: true,
       },
       {
         kunci: "profil",

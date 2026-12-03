@@ -1,65 +1,43 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dialog } from "@/components/ui/Dialog";
 import { Kartu } from "@/components/ui/Kartu";
-import { Lencana } from "@/components/ui/Lencana";
-import { TabelKartu, type KolomTabel } from "@/components/ui/TabelKartu";
+import { Lencana, type VarianLencana } from "@/components/ui/Lencana";
 import { Tombol } from "@/components/ui/Tombol";
-import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/features/auth/authContext";
 import { unwrapApi } from "@/lib/api/client";
-import { pesanGalatAman } from "@/lib/api/errors";
-import { formatRupiah, formatTanggalProperti, terbilangRupiah } from "@/lib/format";
-import { useIzin } from "@/lib/izin";
+import { ApiError, pesanGalatAman } from "@/lib/api/errors";
 
-interface ContohKamar {
-  id: string;
-  nomor: string;
-  properti: string;
-  harga: number;
-  jatuhTempo: string;
-  status: "tersedia" | "terisi" | "sebagian";
-}
-
-const DATA_RINGKASAN: ContohKamar[] = [
-  {
-    id: "k-101",
-    nomor: "Kamar 101",
-    properti: "Kos Contoh (WIB)",
-    harga: 1_850_000,
-    jatuhTempo: "2026-12-05",
-    status: "terisi",
-  },
-  {
-    id: "k-102",
-    nomor: "Kamar 102",
-    properti: "Kos Contoh (WIB)",
-    harga: 2_100_000,
-    jatuhTempo: "2026-12-10",
-    status: "sebagian",
-  },
-  {
-    id: "k-201",
-    nomor: "Kamar 201",
-    properti: "Kos Contoh (WIB)",
-    harga: 1_750_000,
-    jatuhTempo: "2026-12-01",
-    status: "tersedia",
-  },
-];
+const LABEL_STATUS_PENGAJUAN: Record<string, { label: string; varian: VarianLencana }> = {
+  draf: { label: "Draf belum dikirim", varian: "netral" },
+  menunggu_review: { label: "Menunggu tinjauan", varian: "emas" },
+  sedang_ditinjau: { label: "Sedang ditinjau", varian: "emas" },
+  perlu_revisi: { label: "Perlu revisi", varian: "peringatan" },
+  ditolak: { label: "Ditolak", varian: "bahaya" },
+  disetujui: { label: "Disetujui", varian: "sukses" },
+};
 
 export function HalamanBeranda() {
   const { api, sesi, modeAktif } = useAuth();
-  const { can } = useIzin();
-  const { tampilkan } = useToast();
-  const [dialogTerbuka, setDialogTerbuka] = useState(false);
 
   const punyaWorkspaceKelola = Boolean(sesi?.keanggotaan && sesi.keanggotaan.length > 0);
   const wajib2FA =
     Boolean(sesi?.pengguna.peranPlatform) ||
     Boolean(sesi?.keanggotaan?.some((k) => k.peran_sistem === "owner"));
   const belumAktif2FA = wajib2FA && !sesi?.pengguna.totpAktif;
+
+  const queryOnboarding = useQuery({
+    queryKey: ["onboarding", "owner"],
+    queryFn: async () => {
+      try {
+        return await api.GET("/api/v1/onboarding/owner").then(unwrapApi);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          return null;
+        }
+        throw err;
+      }
+    },
+  });
 
   const queryKesiapan = useQuery({
     queryKey: ["api-kesehatan"],
@@ -72,41 +50,14 @@ export function HalamanBeranda() {
     },
   });
 
-  const kolomLain: KolomTabel<ContohKamar>[] = [
-    {
-      kunci: "properti",
-      judul: "Properti",
-      render: (r) => r.properti,
-    },
-    {
-      kunci: "jatuhTempo",
-      judul: "Jatuh Tempo",
-      render: (r) => formatTanggalProperti(r.jatuhTempo, "Asia/Jakarta"),
-    },
-    {
-      kunci: "harga",
-      judul: "Tarif Bulanan",
-      angka: true,
-      render: (r) => (
-        <span className="font-medium text-[var(--color-teks)]">{formatRupiah(r.harga)}</span>
-      ),
-    },
-    {
-      kunci: "status",
-      judul: "Status",
-      render: (r) => {
-        if (r.status === "terisi") return <Lencana varian="sukses">Terisi</Lencana>;
-        if (r.status === "sebagian") return <Lencana varian="peringatan">Sebagian</Lencana>;
-        return <Lencana varian="netral">Tersedia</Lencana>;
-      },
-    },
-  ];
+  const pengajuan = queryOnboarding.data;
+  const infoStatus = pengajuan ? LABEL_STATUS_PENGAJUAN[pengajuan.status] : null;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-2xl">
+          <h1 className="font-display text-[clamp(1.375rem,1.1rem+1vw,1.75rem)] font-semibold tracking-tight text-[var(--color-teks)]">
             Halo, {sesi?.pengguna.nama ?? "Pengguna"}
           </h1>
           <p className="mt-1 text-sm text-[var(--color-teks-sekunder)]">
@@ -114,21 +65,39 @@ export function HalamanBeranda() {
             <span className="font-medium text-[var(--color-teks)]">{modeAktif?.label ?? "-"}</span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Tombol varian="sekunder" onClick={() => setDialogTerbuka(true)}>
-            Uji Dialog
-          </Tombol>
-          {can("kontrak.activate") ? (
-            <Tombol
-              onClick={() =>
-                tampilkan("Izin kontrak.activate aktif untuk mode saat ini.", "sukses")
-              }
-            >
-              Aksi Berizin
-            </Tombol>
-          ) : null}
-        </div>
+
+        <Link
+          to="/profil"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-4 py-2 text-sm font-medium text-[var(--color-teks)] transition-colors hover:bg-[var(--color-permukaan-halus)] active:bg-[var(--color-garis)]"
+        >
+          Pengaturan Akun &amp; Mode
+        </Link>
       </div>
+
+      {sesi?.pengguna.emailTerverifikasi === false ? (
+        <Kartu>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <Lencana varian="peringatan">Perlu Verifikasi</Lencana>
+                <p className="text-sm font-semibold text-[var(--color-teks)]">
+                  Alamat email belum diverifikasi
+                </p>
+              </div>
+              <p className="text-xs text-[var(--color-teks-sekunder)]">
+                Buka tautan verifikasi yang dikirim ke kotak masuk email Anda untuk membuka
+                pendaftaran pemilik kos.
+              </p>
+            </div>
+            <Link
+              to="/verifikasi-email"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-4 py-2 text-sm font-medium text-[var(--color-teks)] hover:bg-[var(--color-permukaan-halus)]"
+            >
+              Masukkan Token Verifikasi
+            </Link>
+          </div>
+        </Kartu>
+      ) : null}
 
       {belumAktif2FA ? (
         <Kartu>
@@ -155,39 +124,105 @@ export function HalamanBeranda() {
         </Kartu>
       ) : null}
 
-      {!punyaWorkspaceKelola ? (
-        <Kartu
-          judul="Mulai Kelola Properti Kos Anda"
-          subjudul="Anda saat ini masuk sebagai akun Pengguna."
-        >
+      {/* Status Onboarding Pemilik Kos (sumber data nyata GET /api/v1/onboarding/owner) */}
+      <Kartu
+        judul="Pendaftaran Pemilik Kos"
+        subjudul={
+          punyaWorkspaceKelola
+            ? "Status pengajuan properti dan akses pengelolaan Anda."
+            : "Dari akun yang sama, ajukan verifikasi properti untuk membuka mode Pemilik Kos."
+        }
+        aksi={infoStatus ? <Lencana varian={infoStatus.varian}>{infoStatus.label}</Lencana> : null}
+      >
+        {queryOnboarding.isPending ? (
+          <p className="text-sm text-[var(--color-teks-sekunder)]">
+            Memeriksa status pendaftaran pemilik kos...
+          </p>
+        ) : queryOnboarding.isError ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-[var(--color-bahaya)]">
+              {pesanGalatAman(queryOnboarding.error)}
+            </p>
+            <Tombol varian="sekunder" onClick={() => void queryOnboarding.refetch()}>
+              Muat Ulang
+            </Tombol>
+          </div>
+        ) : pengajuan ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <p className="text-sm font-medium text-[var(--color-teks)]">
+                {pengajuan.nama_properti || "Draf Properti Kos"}
+              </p>
+              <p className="text-xs text-[var(--color-teks-sekunder)]">
+                Perkiraan kapasitas: {pengajuan.perkiraan_kamar} kamar &middot;{" "}
+                {pengajuan.dokumen.length} dokumen terunggah
+              </p>
+            </div>
+            <Link
+              to="/daftar-pemilik"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-marun-hover)]"
+            >
+              {pengajuan.status === "draf" || pengajuan.status === "perlu_revisi"
+                ? "Lanjutkan Pengajuan"
+                : "Lihat Status Pengajuan"}
+            </Link>
+          </div>
+        ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-2xl text-sm text-[var(--color-teks-sekunder)]">
-              Ingin mencatat kamar, kontrak sewa, dan kas properti kos? Ajukan verifikasi pemilik
-              kos atau aktivasi undangan dari pengelola Anda.
+              Belum ada pengajuan pemilik kos. Siapkan pas foto, KTP, foto depan bangunan, dan bukti
+              kepemilikan atau kuasa kelola.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 to="/daftar-pemilik"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-marun-hover)]"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-marun-hover)]"
               >
                 Daftar sebagai Pemilik Kos
               </Link>
               <Link
-                to="/profil"
+                to="/undangan"
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-4 py-2 text-sm font-medium text-[var(--color-teks)] hover:bg-[var(--color-permukaan-halus)]"
               >
-                Pengaturan Akun &amp; 2FA
+                Aktivasi Undangan
               </Link>
             </div>
           </div>
-        </Kartu>
-      ) : null}
+        )}
+      </Kartu>
 
-      {/* Ringkasan metrik 3 kolom */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Kartu judul="Status API Go">
+      {/* Ringkasan nyata 2 kolom */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Kartu judul="Ringkasan Akun &amp; Keamanan">
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt className="text-[var(--color-teks-sekunder)]">Verifikasi email</dt>
+              <dd>
+                <Lencana varian={sesi?.pengguna.emailTerverifikasi ? "sukses" : "peringatan"}>
+                  {sesi?.pengguna.emailTerverifikasi ? "Terverifikasi" : "Belum verifikasi"}
+                </Lencana>
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt className="text-[var(--color-teks-sekunder)]">Keamanan 2FA TOTP</dt>
+              <dd>
+                <Lencana varian={sesi?.pengguna.totpAktif ? "sukses" : "netral"}>
+                  {sesi?.pengguna.totpAktif ? "Aktif" : "Belum aktif"}
+                </Lencana>
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <dt className="text-[var(--color-teks-sekunder)]">Workspace terhubung</dt>
+              <dd className="font-medium tabular-nums text-[var(--color-teks)]">
+                {sesi?.keanggotaan?.length ?? 0}
+              </dd>
+            </div>
+          </dl>
+        </Kartu>
+
+        <Kartu judul="Status Koneksi Layanan">
           {queryKesiapan.isPending ? (
-            <p className="text-sm text-[var(--color-teks-sekunder)]">Memeriksa koneksi...</p>
+            <p className="text-sm text-[var(--color-teks-sekunder)]">Memeriksa koneksi API...</p>
           ) : queryKesiapan.isError ? (
             <div className="space-y-2">
               <Lencana varian="bahaya">Terputus</Lencana>
@@ -199,85 +234,20 @@ export function HalamanBeranda() {
               </Tombol>
             </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Lencana varian="sukses">{queryKesiapan.data.health.status.toUpperCase()}</Lencana>
+                <Lencana varian="sukses">
+                  API {queryKesiapan.data.health.status.toUpperCase()}
+                </Lencana>
                 <Lencana varian="emas">DB: {queryKesiapan.data.ready.database}</Lencana>
               </div>
               <p className="text-xs text-[var(--color-teks-sekunder)]">
-                Terhubung langsung ke endpoint `/healthz` dan `/readyz`.
+                Modul kamar, kontrak, tagihan, dan kas dibuka pada fase pembangunan berikutnya.
               </p>
             </div>
           )}
         </Kartu>
-
-        <Kartu judul="Format Rupiah &amp; Terbilang">
-          <p className="tabular-nums text-xl font-semibold text-[var(--color-teks)]">
-            {formatRupiah(2_532_000)}
-          </p>
-          <p className="mt-1 text-xs capitalize text-[var(--color-teks-sekunder)]">
-            {terbilangRupiah(2_532_000)}
-          </p>
-        </Kartu>
-
-        <Kartu judul="Zona Properti (WIB)">
-          <p className="tabular-nums text-xl font-semibold text-[var(--color-teks)]">
-            {formatTanggalProperti("2026-12-02", "Asia/Jakarta")}
-          </p>
-          <p className="mt-1 text-xs text-[var(--color-teks-sekunder)]">
-            Tanggal sewa selalu mengikuti zona waktu properti.
-          </p>
-        </Kartu>
       </div>
-
-      {/* Contoh tabel adaptif -> kartu di layar HP */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[var(--color-teks)]">
-            Pratinjau Daftar Kamar
-          </h2>
-          <span className="text-xs text-[var(--color-teks-sekunder)]">
-            Modul kamar hadir di Fase W2
-          </span>
-        </div>
-        <TabelKartu
-          keterangan="Contoh daftar kamar responsif"
-          data={DATA_RINGKASAN}
-          ambilKunci={(r) => r.id}
-          kolomUtama={{
-            kunci: "nomor",
-            judul: "Kamar",
-            render: (r) => r.nomor,
-          }}
-          kolomLain={kolomLain}
-        />
-      </div>
-
-      <Dialog
-        terbuka={dialogTerbuka}
-        onTutup={() => setDialogTerbuka(false)}
-        judul="Pratinjau Dialog Bawaan"
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--color-teks-sekunder)]">
-            Dialog ini memakai elemen HTML <code>&lt;dialog&gt;</code> dengan{" "}
-            <code>showModal()</code>, tombol Esc, dan klik di luar untuk menutup.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Tombol varian="sekunder" onClick={() => setDialogTerbuka(false)}>
-              Tutup
-            </Tombol>
-            <Tombol
-              onClick={() => {
-                setDialogTerbuka(false);
-                tampilkan("Dialog berhasil ditutup.", "info");
-              }}
-            >
-              Simpan &amp; Tutup
-            </Tombol>
-          </div>
-        </div>
-      </Dialog>
     </div>
   );
 }

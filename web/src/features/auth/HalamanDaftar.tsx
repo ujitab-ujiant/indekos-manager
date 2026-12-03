@@ -113,7 +113,7 @@ export function HalamanDaftar() {
           type="text"
           autoComplete="name"
           enterKeyHint="next"
-          placeholder="Contoh: Nadia Pratama"
+          placeholder="Nama lengkap Anda"
           required
           galat={errors.nama?.message}
           {...register("nama")}

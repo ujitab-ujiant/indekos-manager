@@ -9,6 +9,7 @@ import { Lencana } from "@/components/ui/Lencana";
 import { Tombol } from "@/components/ui/Tombol";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/features/auth/authContext";
+import { usePlatformConfig } from "@/features/platform/usePlatformConfig";
 import { unwrapApi } from "@/lib/api/client";
 import { pesanGalatAman } from "@/lib/api/errors";
 
@@ -29,7 +30,9 @@ interface DataDaftarTOTP {
 
 export function BagianKeamanan2FA() {
   const { api, sesi, muatUlangProfil } = useAuth();
+  const { config } = usePlatformConfig();
   const { tampilkan } = useToast();
+  const namaMerek = config.branding.nama || import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
 
   const [sedangDaftar, setSedangDaftar] = useState(false);
   const [dataDaftar, setDataDaftar] = useState<DataDaftarTOTP | null>(null);
@@ -91,7 +94,7 @@ export function BagianKeamanan2FA() {
 
   const unduhKodeCadangan = (daftar: string[]) => {
     const isi = [
-      "Kode Cadangan 2FA — Indekos",
+      `Kode Cadangan 2FA (${namaMerek})`,
       "Simpan di tempat aman. Setiap kode hanya dapat dipakai satu kali.",
       "",
       ...daftar,
@@ -182,8 +185,8 @@ export function BagianKeamanan2FA() {
 
             {wajib2FA ? (
               <p className="text-xs font-medium text-[var(--color-teks)]">
-                Catatan penting: untuk membuka akses penuh Pemilik atau Dev Admin pada sesi ini,
-                keluar lalu masuk kembali menggunakan kode 2FA Anda.
+                Keluar lalu masuk kembali menggunakan kode 2FA agar izin Pemilik atau Dev Admin
+                aktif penuh pada sesi ini.
               </p>
             ) : null}
 

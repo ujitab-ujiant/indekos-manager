@@ -1,23 +1,22 @@
 import { Link } from "react-router-dom";
-import { Kartu } from "@/components/ui/Kartu";
 import { Lencana } from "@/components/ui/Lencana";
 import { usePlatformConfig } from "@/features/platform/usePlatformConfig";
 
 const FITUR_JELAJAH_PUBLIK = [
   {
+    nomor: "01",
     judul: "Cari wilayah & kos terdekat",
     ringkas: "Telusuri kos berdasarkan area, kota, atau jarak dari lokasi yang dituju.",
-    label: "Lokasi",
   },
   {
+    nomor: "02",
     judul: "Filter harga, tipe, & fasilitas",
     ringkas: "Bandingkan kamar yang benar-benar masih kosong sebelum menghubungi pemilik.",
-    label: "Filter",
   },
   {
+    nomor: "03",
     judul: "Jadwalkan survei & pantau Kost Saya",
     ringkas: "Setelah menghuni, cek kontrak, tagihan bulanan, dan pengumuman di akun yang sama.",
-    label: "Terhubung",
   },
 ] as const;
 
@@ -26,15 +25,15 @@ export function HalamanAwal() {
   const { branding, halaman_awal: awal } = config;
 
   const kelasTombolUtama =
-    "inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-marun-hover)]";
+    "inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-marun-hover)] active:bg-[#52101e] active:translate-y-px";
   const kelasTombolSekunder =
-    "inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-5 py-2.5 text-sm font-medium text-[var(--color-teks)] transition-colors hover:bg-[var(--color-permukaan-halus)]";
+    "inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-5 py-2.5 text-sm font-medium text-[var(--color-teks)] transition-colors hover:bg-[var(--color-permukaan-halus)] active:bg-[var(--color-garis)] active:translate-y-px";
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--color-latar)] text-[var(--color-teks)]">
       <a
         href="#konten-utama"
-        className="visually-hidden fixed top-2 left-2 z-50 rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white shadow-md"
+        className="visually-hidden fixed top-2 left-2 z-50 rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white"
       >
         Langsung ke konten utama
       </a>
@@ -43,7 +42,7 @@ export function HalamanAwal() {
       <header className="border-b border-[var(--color-garis)] bg-[var(--color-permukaan)]">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="inline-flex min-h-11 min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--color-garis)] bg-white p-1.5">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--color-garis)] bg-white p-1.5">
               <img
                 src={branding.logo_url || "/brand/logo-mark.png"}
                 alt=""
@@ -53,7 +52,7 @@ export function HalamanAwal() {
                 className="h-7 w-7 object-contain"
               />
             </span>
-            <span className="truncate text-base font-semibold tracking-tight text-[var(--color-teks)]">
+            <span className="font-display truncate text-base font-semibold tracking-tight text-[var(--color-teks)]">
               {branding.nama}
             </span>
           </Link>
@@ -72,10 +71,10 @@ export function HalamanAwal() {
       <main id="konten-utama" className="flex-1">
         {/* Hero: untuk pengguna umum, pencari kos, dan penghuni */}
         <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="min-w-0 space-y-5 lg:col-span-7">
-              <Lencana varian="emas">{branding.slogan}</Lencana>
-              <h1 className="text-3xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-4xl">
+              <p className="text-sm font-medium text-[var(--color-emas)]">{branding.slogan}</p>
+              <h1 className="font-display text-[clamp(1.875rem,1.35rem+2vw,2.75rem)] leading-[1.15] font-semibold tracking-tight text-[var(--color-teks)]">
                 {awal.judul}
               </h1>
               <p className="max-w-2xl text-base text-[var(--color-teks-sekunder)]">
@@ -105,97 +104,105 @@ export function HalamanAwal() {
             </div>
 
             <div className="min-w-0 lg:col-span-5">
-              <Kartu
-                judul="Jelajah &amp; Pencarian Kos"
-                subjudul="Satu akun mulai sebagai Pengguna: cari kos hingga pantau hunian aktif."
-                aksi={<Lencana varian="netral">Fase Jelajah</Lencana>}
+              <section
+                aria-labelledby="judul-direktori-jelajah"
+                className="rounded-xl border border-[var(--color-garis)] bg-[var(--color-permukaan)] p-5 sm:p-6"
               >
-                <ul className="space-y-3">
-                  {FITUR_JELAJAH_PUBLIK.map((item) => (
-                    <li
-                      key={item.judul}
-                      className="rounded-lg border border-[var(--color-garis)] bg-[var(--color-latar)] p-3"
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--color-garis)] pb-3.5">
+                  <div className="min-w-0">
+                    <h2
+                      id="judul-direktori-jelajah"
+                      className="text-base font-semibold text-[var(--color-teks)]"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      Jelajah &amp; Pencarian Kos
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[var(--color-teks-sekunder)]">
+                      Satu akun dimulai sebagai Pengguna: cari kos hingga pantau hunian aktif.
+                    </p>
+                  </div>
+                  <Lencana varian="netral">Segera hadir</Lencana>
+                </div>
+
+                <ol className="divide-y divide-[var(--color-garis)]">
+                  {FITUR_JELAJAH_PUBLIK.map((item) => (
+                    <li key={item.nomor} className="flex items-start gap-3.5 py-3.5 last:pb-0">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[var(--color-marun)]">
+                        {item.nomor}
+                      </span>
+                      <div className="min-w-0">
                         <p className="text-sm font-semibold text-[var(--color-teks)]">
                           {item.judul}
                         </p>
-                        <Lencana varian="marun">{item.label}</Lencana>
+                        <p className="mt-0.5 text-xs text-[var(--color-teks-sekunder)]">
+                          {item.ringkas}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs text-[var(--color-teks-sekunder)]">
-                        {item.ringkas}
-                      </p>
                     </li>
                   ))}
-                </ul>
-              </Kartu>
+                </ol>
+              </section>
             </div>
           </div>
         </section>
 
-        {/* Section bawah: untuk pemilik kos yang ingin mulai mengelola properti (gaya Buka Toko) */}
+        {/* Section bawah: ritme editorial 2-kolom khusus pemilik kos (gaya Buka Toko) */}
         {awal.tampil_tombol_daftar_pemilik ? (
           <section
             aria-labelledby="judul-pemilik-kos"
-            className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] py-10 lg:py-14"
+            className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)] py-12 lg:py-16"
           >
-            <div className="mx-auto w-full max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="max-w-2xl space-y-2">
-                  <Lencana varian="marun">Untuk Pemilik &amp; Pengelola Kos</Lencana>
-                  <h2
-                    id="judul-pemilik-kos"
-                    className="text-xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-2xl"
-                  >
-                    {awal.judul_pemilik || "Punya kos sendiri tapi bingung pencatatan?"}
-                  </h2>
-                  <p className="text-sm text-[var(--color-teks-sekunder)]">
-                    {awal.subjudul_pemilik ||
-                      "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib."}
-                  </p>
-                </div>
-
-                <Link
-                  to="/daftar-pemilik"
-                  state={{
-                    pesanKonteks:
-                      "Masuk atau daftar akun terlebih dahulu, lalu lengkapi verifikasi untuk membuka mode Pemilik Kos.",
-                  }}
-                  className={kelasTombolUtama}
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:gap-12 lg:px-8">
+              <div className="space-y-4 lg:col-span-5">
+                <p className="text-xs font-semibold text-[var(--color-marun)]">
+                  Untuk pemilik dan pengelola kos
+                </p>
+                <h2
+                  id="judul-pemilik-kos"
+                  className="font-display text-[clamp(1.5rem,1.2rem+1.1vw,2rem)] leading-tight font-semibold tracking-tight text-[var(--color-teks)]"
                 >
-                  Daftar sebagai Pemilik Kos
-                </Link>
+                  {awal.judul_pemilik || "Punya kos sendiri tapi bingung pencatatan?"}
+                </h2>
+                <p className="text-sm text-[var(--color-teks-sekunder)]">
+                  {awal.subjudul_pemilik ||
+                    "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib."}
+                </p>
+                <div className="pt-1">
+                  <Link
+                    to="/daftar-pemilik"
+                    state={{
+                      pesanKonteks:
+                        "Masuk atau daftar akun terlebih dahulu, lalu lengkapi verifikasi untuk membuka mode Pemilik Kos.",
+                    }}
+                    className={kelasTombolUtama}
+                  >
+                    Daftar sebagai Pemilik Kos
+                  </Link>
+                </div>
               </div>
 
-              <div
-                className="grid gap-4"
-                style={{
-                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))",
-                }}
-              >
-                {awal.daftar_keunggulan.map((poin, idx) => (
-                  <Kartu key={`${idx}-${poin}`}>
-                    <div className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-marun-garis)] bg-[var(--color-marun-lembut)] text-xs font-semibold tabular-nums text-[var(--color-marun)]"
-                      >
-                        0{idx + 1}
+              <div className="lg:col-span-7">
+                <ol className="divide-y divide-[var(--color-garis)] border-t border-b border-[var(--color-garis)]">
+                  {awal.daftar_keunggulan.map((poin, idx) => (
+                    <li key={`${idx}-${poin}`} className="flex items-baseline gap-4 py-4">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[var(--color-marun)]">
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <p className="text-sm font-medium text-[var(--color-teks)]">{poin}</p>
-                    </div>
-                  </Kartu>
-                ))}
+                      <p className="text-sm font-medium text-[var(--color-teks)] sm:text-base">
+                        {poin}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </section>
         ) : null}
       </main>
 
-      <footer className="border-t border-[var(--color-garis)] bg-[var(--color-permukaan)]">
+      <footer className="border-t border-[var(--color-garis)] bg-[var(--color-latar)]">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-[var(--color-teks-sekunder)] sm:px-6 lg:px-8">
           <p>
-            <span className="font-semibold text-[var(--color-teks)]">{branding.nama}</span> &mdash;{" "}
+            <span className="font-semibold text-[var(--color-teks)]">{branding.nama}</span> &middot;{" "}
             {branding.slogan}
           </p>
           <div className="flex flex-wrap items-center gap-4">

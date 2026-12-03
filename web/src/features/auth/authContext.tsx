@@ -129,7 +129,7 @@ function bangunDaftarMode(keanggotaan: KeanggotaanItemApi[]): KonteksMode[] {
       modes.push({
         id: `ws-owner-${k.workspace_id}`,
         tipe: "pemilik",
-        label: `Pemilik — ${k.workspace_nama}`,
+        label: `Pemilik: ${k.workspace_nama}`,
         sublabel:
           k.workspace_status === "active"
             ? "Semua properti di workspace"
@@ -140,7 +140,7 @@ function bangunDaftarMode(keanggotaan: KeanggotaanItemApi[]): KonteksMode[] {
       modes.push({
         id: `ws-staf-${k.workspace_id}`,
         tipe: "staf",
-        label: `Staf — ${k.workspace_nama}`,
+        label: `Staf: ${k.workspace_nama}`,
         sublabel: "Properti ditugaskan",
         izin: IZIN_STAF_SEMENTARA,
       });

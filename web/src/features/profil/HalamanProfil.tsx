@@ -91,7 +91,7 @@ export function HalamanProfil() {
           <div className="space-y-4">
             <PemilihMode />
             <div>
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--color-teks-sekunder)]">
+              <p className="mb-2 text-xs font-medium text-[var(--color-teks-sekunder)]">
                 Izin aktif pada mode ini
               </p>
               {izin.size === 0 ? (

@@ -119,9 +119,7 @@ function TampilanStatusPengajuan({ pengajuan }: { pengajuan: PengajuanOwnerRespo
 
       {pengajuan.status === "ditolak" && pengajuan.alasan_keputusan ? (
         <Kartu>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-bahaya)]">
-            Alasan Penolakan
-          </p>
+          <p className="text-xs font-semibold text-[var(--color-bahaya)]">Alasan Penolakan</p>
           <p className="mt-1 text-sm text-[var(--color-teks)]">{pengajuan.alasan_keputusan}</p>
         </Kartu>
       ) : null}
@@ -426,7 +424,7 @@ function WizardOnboarding({
             <KolomIsian
               label="Nama lengkap sesuai KTP"
               autoComplete="name"
-              placeholder="Contoh: Budi Santoso"
+              placeholder="Nama lengkap sesuai KTP"
               required
               galat={form.formState.errors.nama_ktp?.message}
               {...form.register("nama_ktp")}
@@ -455,7 +453,7 @@ function WizardOnboarding({
             <KolomIsian
               label="Alamat domisili saat ini"
               autoComplete="street-address"
-              placeholder="Jl. Mawar No. 10, Jakarta Selatan"
+              placeholder="Nama jalan, nomor, kecamatan, kota"
               required
               galat={form.formState.errors.alamat_domisili?.message}
               {...form.register("alamat_domisili")}
@@ -510,7 +508,7 @@ function WizardOnboarding({
           <div className="space-y-4">
             <KolomIsian
               label="Nama properti kos"
-              placeholder="Contoh: Kos Melati Kemang"
+              placeholder="Nama properti kos Anda"
               required
               galat={form.formState.errors.nama_properti?.message}
               {...form.register("nama_properti")}
@@ -518,7 +516,7 @@ function WizardOnboarding({
 
             <KolomIsian
               label="Alamat lengkap properti"
-              placeholder="Jl. Melati No. 5, Kemang, Jakarta Selatan"
+              placeholder="Alamat lengkap lokasi kos"
               required
               galat={form.formState.errors.alamat_properti?.message}
               {...form.register("alamat_properti")}
@@ -652,7 +650,7 @@ function WizardOnboarding({
             </dl>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-teks-sekunder)]">
+              <p className="text-xs font-semibold text-[var(--color-teks-sekunder)]">
                 Checklist Kelengkapan Berkas
               </p>
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
