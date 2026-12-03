@@ -38,12 +38,12 @@ export function buatApiClient(konfig: KonfigurasiClient) {
     return refreshBerjalan;
   };
 
-  // Bungkus fetch untuk menyisipkan retry 401 satu kali tanpa mengulang /auth/refresh.
+  // Bungkus fetch untuk menyisipkan retry 401 satu kali tanpa mengulang rute /api/v1/auth/*.
   const fetchDenganRefresh: typeof fetch = async (input, init) => {
     const res = await fetchDasar(input, init);
     const urlStr =
       typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
-    if (res.status !== 401 || urlStr.includes("/api/v1/auth/refresh")) {
+    if (res.status !== 401 || urlStr.includes("/api/v1/auth/")) {
       return res;
     }
 
@@ -60,7 +60,7 @@ export function buatApiClient(konfig: KonfigurasiClient) {
     }
     const headers = new Headers(init?.headers);
     headers.set("Authorization", `Bearer ${tokenBaru}`);
-    return fetchDasar(input, { ...init, headers });
+    return fetchDasar(input, { ...init, credentials: "include", headers });
   };
 
   const resolvedBaseUrl =
@@ -71,6 +71,7 @@ export function buatApiClient(konfig: KonfigurasiClient) {
 
   const client = createClient<paths>({
     baseUrl: resolvedBaseUrl,
+    credentials: "include",
     fetch: fetchDenganRefresh,
   });
 
@@ -128,4 +129,94 @@ export async function panggilRefreshCookie(
     return { accessToken: (body as { access_token: string }).access_token };
   }
   return null;
+}
+
+/**
+ * Mengakhiri sesi cookie refresh HttpOnly pada server.
+ */
+export async function panggilKeluarCookie(
+  fetchImpl: typeof fetch = (...args) => globalThis.fetch(...args),
+): Promise<void> {
+  await fetchImpl("/api/v1/auth/keluar", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+export interface OpsiUnggahMultipart {
+  path: string;
+  formData: FormData;
+  getAccessToken: () => string | null;
+  refreshAccessToken?: () => Promise<string | null>;
+  onUnauthorized?: () => void;
+  onProgress?: (persen: number) => void;
+}
+
+function kirimXHR(
+  path: string,
+  formData: FormData,
+  token: string | null,
+  onProgress?: (persen: number) => void,
+): Promise<{ status: number; bodyText: string }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", path, true);
+    xhr.withCredentials = true;
+    if (token) {
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    }
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && ev.total > 0 && onProgress) {
+        onProgress(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+      }
+    };
+    xhr.onload = () => {
+      resolve({ status: xhr.status, bodyText: xhr.responseText ?? "" });
+    };
+    xhr.onerror = () => {
+      reject(new ApiError(0, "jaringan_gagal", "Koneksi terputus saat mengunggah berkas."));
+    };
+    xhr.onabort = () => {
+      reject(new ApiError(0, "dibatalkan", "Unggahan dibatalkan."));
+    };
+    xhr.send(formData);
+  });
+}
+
+/**
+ * Mengunggah form multipart dengan pelaporan kemajuan berbasis XMLHttpRequest
+ * serta penyegaran token 401 satu kali.
+ */
+export async function unggahMultipart<T>(opsi: OpsiUnggahMultipart): Promise<T> {
+  let hasil = await kirimXHR(opsi.path, opsi.formData, opsi.getAccessToken(), opsi.onProgress);
+
+  if (hasil.status === 401 && opsi.refreshAccessToken) {
+    const tokenBaru = await opsi.refreshAccessToken();
+    if (!tokenBaru) {
+      opsi.onUnauthorized?.();
+    } else {
+      hasil = await kirimXHR(opsi.path, opsi.formData, tokenBaru, opsi.onProgress);
+    }
+  }
+
+  let parsed: unknown = null;
+  if (hasil.bodyText) {
+    try {
+      parsed = JSON.parse(hasil.bodyText) as unknown;
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (hasil.status < 200 || hasil.status >= 300) {
+    throw parseApiError(hasil.status, parsed);
+  }
+  if (parsed === null) {
+    throw new ApiError(hasil.status, "respons_kosong", "Respons unggahan kosong");
+  }
+  return parsed as T;
 }

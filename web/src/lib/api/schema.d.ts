@@ -4,119 +4,1818 @@
  */
 
 export interface paths {
-  "/healthz": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/healthz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness probe aplikasi */
+        get: operations["getHealthz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Liveness probe aplikasi */
-    get: operations["getHealthz"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/readyz": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/readyz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness probe termasuk koneksi database */
+        get: operations["getReadyz"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Readiness probe termasuk koneksi database */
-    get: operations["getReadyz"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/api/v1/platform/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Konfigurasi publik platform (branding dan halaman awal tanpa deploy ulang) */
+        get: operations["getPlatformConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/daftar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Daftar akun baru dan kirim email verifikasi */
+        post: operations["postAuthDaftar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verifikasi-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verifikasi email dengan token sekali pakai */
+        post: operations["postAuthVerifikasiEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/masuk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Masuk dengan email atau telepon serta kata sandi */
+        post: operations["postAuthMasuk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/masuk/2fa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Selesaikan login dengan kode TOTP 6 digit atau kode cadangan */
+        post: operations["postAuthMasuk2FA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Putar refresh token (cookie HttpOnly + X-Requested-With untuk web, atau JSON body untuk mobile) */
+        post: operations["postAuthRefresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/keluar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keluar dan cabut sesi refresh saat ini */
+        post: operations["postAuthKeluar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/lupa-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Minta tautan reset kata sandi lewat email */
+        post: operations["postAuthLupaPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atur ulang kata sandi memakai token sekali pakai dan cabut semua sesi aktif */
+        post: operations["postAuthResetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/setup-dev-admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tetapkan kata sandi awal akun dev admin memakai token sekali pakai dari CLI */
+        post: operations["postAuthSetupDevAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profil akun saat ini beserta daftar keanggotaan workspace */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sesi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar perangkat/sesi refresh aktif milik akun saat ini */
+        get: operations["getMeSesi"];
+        put?: never;
+        post?: never;
+        /** Keluar dari semua perangkat */
+        delete: operations["deleteMeSesiSemua"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sesi/{sesi_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cabut satu sesi perangkat milik akun saat ini */
+        delete: operations["deleteMeSesiSatu"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/2fa/daftar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mulai pendaftaran TOTP 2FA dan hasilkan URI otpauth */
+        post: operations["postMe2FADaftar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/2fa/konfirmasi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aktifkan 2FA setelah verifikasi kode 6 digit dan kembalikan kode cadangan */
+        post: operations["postMe2FAKonfirmasi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/undangan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar undangan di workspace aktif (membutuhkan header X-Workspace-Id) */
+        get: operations["getUndangan"];
+        put?: never;
+        /** Buat undangan staf atau penghuni sekali pakai di workspace aktif */
+        post: operations["postUndangan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/undangan/{undangan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cabut undangan yang belum dipakai pada workspace aktif */
+        delete: operations["deleteUndangan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/undangan/cek": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Periksa keabsahan token undangan sebelum diterima */
+        get: operations["getUndanganCek"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/undangan/terima": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terima undangan sekali pakai dan hubungkan akun */
+        post: operations["postUndanganTerima"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ambil status pengajuan Owner terbaru milik akun saat ini */
+        get: operations["getOnboardingOwner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/owner/draf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Simpan atau perbarui draf pengajuan Owner (profil, properti, KTP terenkripsi) */
+        put: operations["putOnboardingOwnerDraf"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/owner/dokumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unggah dokumen verifikasi Owner (maks 5 MB; JPEG/PNG/PDF) */
+        post: operations["postOnboardingOwnerDokumen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/owner/dokumen/{dokumen_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Hapus dokumen dari draf pengajuan Owner */
+        delete: operations["deleteOnboardingOwnerDokumen"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding/owner/kirim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kirim pengajuan Owner untuk ditinjau Dev Admin */
+        post: operations["postOnboardingOwnerKirim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengajuan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Antrean pengajuan verifikasi Owner (khusus peran dev_* ber-2FA) */
+        get: operations["getDevPengajuan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengajuan/{pengajuan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail pengajuan Owner, URL dokumen bertanda tangan, dan sinyal duplikat */
+        get: operations["getDevPengajuanDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengajuan/{pengajuan_id}/tinjau": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tandai pengajuan sedang ditinjau */
+        post: operations["postDevPengajuanTinjau"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengajuan/{pengajuan_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Simpan checklist verifikasi dan catatan internal peninjau */
+        put: operations["putDevPengajuanChecklist"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengajuan/{pengajuan_id}/keputusan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Putuskan pengajuan Owner (setujui, minta_revisi, atau tolak) */
+        post: operations["postDevPengajuanKeputusan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengaturan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar seluruh pengaturan platform (termasuk branding dan halaman awal) */
+        get: operations["getDevPengaturan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/pengaturan/{kunci}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah pengaturan platform tanpa deploy (hanya dev_admin ber-2FA) */
+        put: operations["putDevPengaturan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/retensi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar kebijakan retensi berkas */
+        get: operations["getDevRetensi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/retensi/{jenis}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah masa simpan kebijakan retensi berkas (hanya dev_admin ber-2FA) */
+        put: operations["putDevRetensi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    HealthResponse: {
-      /** @example ok */
-      status: string;
+    schemas: {
+        HealthResponse: {
+            /** @example ok */
+            status: string;
+        };
+        ReadyResponse: {
+            /** @example siap */
+            status: string;
+            /** @example terhubung */
+            database: string;
+        };
+        ErrorResponse: {
+            /** @example tidak_ditemukan */
+            kode: string;
+            /** @example Data tidak ditemukan */
+            pesan: string;
+            detail?: {
+                [key: string]: unknown;
+            };
+        };
+        PesanResponse: {
+            pesan: string;
+        };
+        BrandingConfig: {
+            nama: string;
+            slogan: string;
+            logo_url: string;
+        };
+        HalamanAwalConfig: {
+            judul: string;
+            subjudul: string;
+            daftar_keunggulan: string[];
+            tampil_tombol_daftar_pemilik: boolean;
+            tampil_tombol_aktivasi_penghuni: boolean;
+        };
+        PlatformPublicConfig: {
+            branding: components["schemas"]["BrandingConfig"];
+            halaman_awal: components["schemas"]["HalamanAwalConfig"];
+        };
+        DaftarRequest: {
+            nama: string;
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        TokenRequest: {
+            token: string;
+        };
+        MasukRequest: {
+            /** @description Alamat email atau nomor telepon */
+            pengenal: string;
+            password: string;
+            /** @enum {string} */
+            kanal?: "web" | "mobile";
+        };
+        Masuk2FARequest: {
+            tantangan_token: string;
+            kode: string;
+        };
+        RefreshRequest: {
+            refresh_token?: string;
+        };
+        LupaPasswordRequest: {
+            /** Format: email */
+            email: string;
+        };
+        ResetPasswordRequest: {
+            token: string;
+            password_baru: string;
+        };
+        RingkasanAkun: {
+            id: string;
+            nama: string;
+            email: string;
+            telepon?: string;
+            peran_platform?: string;
+            email_terverifikasi: boolean;
+            totp_aktif: boolean;
+        };
+        KeanggotaanItem: {
+            workspace_id: string;
+            workspace_nama: string;
+            workspace_status: string;
+            peran_sistem: string;
+        };
+        ProfilSayaResponse: {
+            akun: components["schemas"]["RingkasanAkun"];
+            keanggotaan: components["schemas"]["KeanggotaanItem"][];
+        };
+        MasukResponse: {
+            membutuhkan_2fa: boolean;
+            tantangan_token?: string;
+            sesi?: components["schemas"]["SesiTokenResponse"];
+        };
+        SesiTokenResponse: {
+            access_token: string;
+            /** Format: date-time */
+            kedaluwarsa_at: string;
+            /** @description Hanya dikembalikan pada kanal mobile */
+            refresh_token?: string;
+            akun: components["schemas"]["RingkasanAkun"];
+        };
+        SesiPerangkatItem: {
+            id: string;
+            kanal: string;
+            user_agent: string;
+            ip?: string;
+            /** Format: date-time */
+            dibuat_at: string;
+            /** Format: date-time */
+            terakhir_dipakai_at?: string;
+            /** Format: date-time */
+            kedaluwarsa_at: string;
+            sesi_saat_ini: boolean;
+        };
+        DaftarSesiResponse: {
+            items: components["schemas"]["SesiPerangkatItem"][];
+        };
+        DaftarTOTPResponse: {
+            secret: string;
+            url_otpauth: string;
+        };
+        KonfirmasiTOTPRequest: {
+            kode: string;
+        };
+        AktifTOTPResponse: {
+            kode_cadangan: string[];
+        };
+        BuatUndanganRequest: {
+            /** @enum {string} */
+            jenis: "staf" | "penghuni";
+            tujuan_nama: string;
+            tujuan_email?: string;
+            tujuan_telepon?: string;
+            peran_label?: string;
+        };
+        UndanganItem: {
+            id: string;
+            workspace_id: string;
+            jenis: string;
+            tujuan_nama: string;
+            tujuan_email?: string;
+            tujuan_telepon?: string;
+            peran_label: string;
+            status: string;
+            /** Format: date-time */
+            kedaluwarsa_at: string;
+            /** Format: date-time */
+            dibuat_at: string;
+        };
+        BuatUndanganResponse: {
+            undangan: components["schemas"]["UndanganItem"];
+            token: string;
+        };
+        DaftarUndanganResponse: {
+            items: components["schemas"]["UndanganItem"][];
+        };
+        InfoUndanganResponse: {
+            workspace_nama: string;
+            jenis: string;
+            tujuan_nama: string;
+            peran_label: string;
+            sah: boolean;
+            status: string;
+        };
+        TerimaUndanganRequest: {
+            token: string;
+            password?: string;
+        };
+        SimpanDrafOwnerRequest: {
+            nama_ktp: string;
+            /** @enum {string} */
+            jenis_pemilik: "perorangan" | "badan_usaha";
+            alamat_domisili: string;
+            nomor_wa: string;
+            nomor_ktp?: string;
+            nama_properti: string;
+            alamat_properti: string;
+            perkiraan_kamar: number;
+            kontak_properti?: string;
+        };
+        DokumenPengajuanItem: {
+            id: string;
+            /** @enum {string} */
+            jenis: "pas_foto" | "ktp" | "foto_depan" | "bukti_kepemilikan";
+            mime: string;
+            /** Format: int64 */
+            ukuran: number;
+            url_bertanda_tangan?: string;
+            /** Format: date-time */
+            dibuat_at: string;
+        };
+        PengajuanOwnerResponse: {
+            id: string;
+            workspace_id?: string;
+            status: string;
+            nama_ktp: string;
+            jenis_pemilik: string;
+            alamat_domisili: string;
+            nomor_wa: string;
+            ktp_terisi: boolean;
+            nama_properti: string;
+            alamat_properti: string;
+            perkiraan_kamar: number;
+            kontak_properti: string;
+            item_revisi?: string[];
+            alasan_keputusan?: string;
+            dokumen: components["schemas"]["DokumenPengajuanItem"][];
+        };
+        RingkasanPengajuanDevItem: {
+            id: string;
+            pemohon_nama: string;
+            pemohon_email?: string;
+            status: string;
+            nama_properti: string;
+            alamat_properti?: string;
+            perkiraan_kamar: number;
+            umur_jam: number;
+            /** Format: date-time */
+            dikirim_at?: string;
+            /** Format: date-time */
+            dibuat_at: string;
+        };
+        DaftarPengajuanDevResponse: {
+            items: components["schemas"]["RingkasanPengajuanDevItem"][];
+        };
+        DuplikatSinyalItem: {
+            pengajuan_id: string;
+            status: string;
+            nama_properti: string;
+            alamat_properti?: string;
+            ktp_sama: boolean;
+            wa_sama: boolean;
+            alamat_sama: boolean;
+        };
+        DetailPengajuanDevResponse: {
+            pengajuan: components["schemas"]["PengajuanOwnerResponse"];
+            pemohon_nama: string;
+            pemohon_email: string;
+            checklist: {
+                [key: string]: boolean;
+            };
+            catatan_internal: string;
+            duplikat: components["schemas"]["DuplikatSinyalItem"][];
+        };
+        ChecklistDevRequest: {
+            checklist: {
+                [key: string]: boolean;
+            };
+            catatan_internal?: string;
+        };
+        KeputusanDevRequest: {
+            /** @enum {string} */
+            keputusan: "setujui" | "minta_revisi" | "tolak";
+            item_revisi?: string[];
+            alasan?: string;
+            catatan_internal?: string;
+        };
+        KeputusanDevResponse: {
+            id: string;
+            status: string;
+            workspace_id?: string;
+        };
+        PengaturanItem: {
+            kunci: string;
+            nilai: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DaftarPengaturanResponse: {
+            items: components["schemas"]["PengaturanItem"][];
+        };
+        UbahPengaturanRequest: {
+            nilai: {
+                [key: string]: unknown;
+            };
+        };
+        RetensiItem: {
+            jenis: string;
+            masa_simpan_hari: number;
+            keterangan: string;
+            aktif: boolean;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DaftarRetensiResponse: {
+            items: components["schemas"]["RetensiItem"][];
+        };
+        UbahRetensiRequest: {
+            masa_simpan_hari: number;
+            aktif: boolean;
+        };
     };
-    ReadyResponse: {
-      /** @example siap */
-      status: string;
-      /** @example terhubung */
-      database: string;
-    };
-    ErrorResponse: {
-      /** @example tidak_ditemukan */
-      kode: string;
-      /** @example Data tidak ditemukan */
-      pesan: string;
-      detail?: {
-        [key: string]: unknown;
-      };
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  getHealthz: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getHealthz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proses API hidup */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Proses API hidup */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getReadyz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["HealthResponse"];
+        requestBody?: never;
+        responses: {
+            /** @description Layanan dan database siap */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadyResponse"];
+                };
+            };
+            /** @description Database belum siap */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
-      };
     };
-  };
-  getReadyz: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getPlatformConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Konfigurasi publik aktif */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformPublicConfig"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Layanan dan database siap */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    postAuthDaftar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["ReadyResponse"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DaftarRequest"];
+            };
         };
-      };
-      /** @description Database belum siap */
-      503: {
-        headers: {
-          [name: string]: unknown;
+        responses: {
+            /** @description Permintaan pendaftaran diproses (tidak membocorkan status email) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+            /** @description Masukan tidak valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
     };
-  };
+    postAuthVerifikasiEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Email terverifikasi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+            /** @description Token tidak sah atau kedaluwarsa */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthMasuk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasukRequest"];
+            };
+        };
+        responses: {
+            /** @description Berhasil masuk atau membutuhkan tantangan 2FA TOTP */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasukResponse"];
+                };
+            };
+            /** @description Kredensial salah */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Terlalu banyak percobaan login gagal */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthMasuk2FA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Masuk2FARequest"];
+            };
+        };
+        responses: {
+            /** @description Token akses dan sesi diterbitkan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesiTokenResponse"];
+                };
+            };
+            /** @description Kode 2FA atau token tantangan tidak valid */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthRefresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Pasangan token baru */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SesiTokenResponse"];
+                };
+            };
+            /** @description Refresh token tidak valid atau sudah dicabut */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthKeluar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Berhasil keluar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    postAuthLupaPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LupaPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Permintaan diproses (tidak membocorkan status email) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    postAuthResetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Kata sandi diperbarui */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+            /** @description Token atau kata sandi baru tidak valid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthSetupDevAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Akun dev admin siap masuk */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Data profil akun */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilSayaResponse"];
+                };
+            };
+        };
+    };
+    getMeSesi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daftar sesi aktif */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarSesiResponse"];
+                };
+            };
+        };
+    };
+    deleteMeSesiSemua: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Semua sesi dicabut */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    deleteMeSesiSatu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sesi_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sesi dicabut */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    postMe2FADaftar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Secret dan URL TOTP untuk dipindai */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarTOTPResponse"];
+                };
+            };
+        };
+    };
+    postMe2FAKonfirmasi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KonfirmasiTOTPRequest"];
+            };
+        };
+        responses: {
+            /** @description 2FA aktif dan kode cadangan diterbitkan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AktifTOTPResponse"];
+                };
+            };
+        };
+    };
+    getUndangan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daftar undangan workspace */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarUndanganResponse"];
+                };
+            };
+        };
+    };
+    postUndangan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuatUndanganRequest"];
+            };
+        };
+        responses: {
+            /** @description Undangan dibuat beserta token sekali pakai */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuatUndanganResponse"];
+                };
+            };
+        };
+    };
+    deleteUndangan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                undangan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Undangan dicabut */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    getUndanganCek: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Informasi ringkas undangan (tanpa membocorkan data sensitif) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoUndanganResponse"];
+                };
+            };
+        };
+    };
+    postUndanganTerima: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TerimaUndanganRequest"];
+            };
+        };
+        responses: {
+            /** @description Undangan berhasil diterima */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    getOnboardingOwner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status pengajuan dan daftar dokumen (tanpa nomor KTP polos) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PengajuanOwnerResponse"];
+                };
+            };
+        };
+    };
+    putOnboardingOwnerDraf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimpanDrafOwnerRequest"];
+            };
+        };
+        responses: {
+            /** @description Draf pengajuan disimpan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PengajuanOwnerResponse"];
+                };
+            };
+        };
+    };
+    postOnboardingOwnerDokumen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    jenis: "pas_foto" | "ktp" | "foto_depan" | "bukti_kepemilikan";
+                    /** Format: binary */
+                    berkas: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Dokumen berhasil disimpan di penyimpanan privat */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DokumenPengajuanItem"];
+                };
+            };
+        };
+    };
+    deleteOnboardingOwnerDokumen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dokumen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dokumen dihapus */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    postOnboardingOwnerKirim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pengajuan dikirim ke antrean tinjau */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PengajuanOwnerResponse"];
+                };
+            };
+        };
+    };
+    getDevPengajuan: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daftar pengajuan dalam antrean */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarPengajuanDevResponse"];
+                };
+            };
+        };
+    };
+    getDevPengajuanDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pengajuan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Detail lengkap pengajuan untuk peninjauan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetailPengajuanDevResponse"];
+                };
+            };
+        };
+    };
+    postDevPengajuanTinjau: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pengajuan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status berubah menjadi sedang_ditinjau */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    putDevPengajuanChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pengajuan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistDevRequest"];
+            };
+        };
+        responses: {
+            /** @description Checklist diperbarui */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PesanResponse"];
+                };
+            };
+        };
+    };
+    postDevPengajuanKeputusan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pengajuan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeputusanDevRequest"];
+            };
+        };
+        responses: {
+            /** @description Keputusan disimpan dan notifikasi email dijadwalkan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeputusanDevResponse"];
+                };
+            };
+        };
+    };
+    getDevPengaturan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daftar kunci pengaturan platform */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarPengaturanResponse"];
+                };
+            };
+        };
+    };
+    putDevPengaturan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kunci: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UbahPengaturanRequest"];
+            };
+        };
+        responses: {
+            /** @description Pengaturan platform disimpan dan dicatat ke audit log */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PengaturanItem"];
+                };
+            };
+        };
+    };
+    getDevRetensi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Daftar kebijakan retensi aktif */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaftarRetensiResponse"];
+                };
+            };
+        };
+    };
+    putDevRetensi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jenis: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UbahRetensiRequest"];
+            };
+        };
+        responses: {
+            /** @description Kebijakan retensi diperbarui */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetensiItem"];
+                };
+            };
+        };
+    };
 }

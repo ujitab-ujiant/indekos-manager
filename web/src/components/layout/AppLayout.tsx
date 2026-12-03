@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/features/auth/authContext";
+import { usePlatformConfig } from "@/features/platform/usePlatformConfig";
 import { ambilMenuMode, type IkonMenu, type MenuItem } from "@/lib/menu";
 import { PemilihMode } from "./PemilihMode";
 
@@ -97,8 +98,11 @@ function IkonNav({ jenis }: { jenis: IkonMenu }) {
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { sesi, modeAktif, izin } = useAuth();
-  const namaMerek = import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
-  const logoUrl = import.meta.env.VITE_APP_LOGO_URL || "/brand/logo-mark.png";
+  const { config } = usePlatformConfig();
+  const namaMerek = config.branding.nama || import.meta.env.VITE_APP_BRAND_NAME || "Indekos";
+  const logoUrl =
+    config.branding.logo_url || import.meta.env.VITE_APP_LOGO_URL || "/brand/logo-mark.png";
+  const sloganMerek = config.branding.slogan || "Manajemen Kos SaaS";
 
   const semuaMenu: MenuItem[] = modeAktif ? ambilMenuMode(modeAktif.tipe, izin) : [];
   const menuBottomBar = semuaMenu.filter((m) => m.utamaDiHp).slice(0, 4);
@@ -130,9 +134,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[var(--color-teks)]">{namaMerek}</p>
-              <p className="truncate text-xs text-[var(--color-teks-sekunder)]">
-                Manajemen Kos SaaS
-              </p>
+              <p className="truncate text-xs text-[var(--color-teks-sekunder)]">{sloganMerek}</p>
             </div>
           </div>
           <div className="mt-4">

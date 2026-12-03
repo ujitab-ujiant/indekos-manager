@@ -1,13 +1,27 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Memuat } from "@/components/ui/Memuat";
 import { useAuth } from "./authContext";
 
 export function RuteTerlindungi({ children }: { children: ReactNode }) {
-  const { siap, terautentikasi } = useAuth();
+  const { siap, lewatiRefreshAwal, terautentikasi, cobaPulihkanSekali } = useAuth();
   const lokasi = useLocation();
+  const [sudahCek, setSudahCek] = useState(() => lewatiRefreshAwal);
 
-  if (!siap) {
+  useEffect(() => {
+    if (!siap || terautentikasi || sudahCek) return;
+    let aktif = true;
+    void cobaPulihkanSekali().finally(() => {
+      if (aktif) {
+        setSudahCek(true);
+      }
+    });
+    return () => {
+      aktif = false;
+    };
+  }, [cobaPulihkanSekali, siap, sudahCek, terautentikasi]);
+
+  if (!siap || (!terautentikasi && !sudahCek)) {
     return (
       <div className="mx-auto max-w-md p-6">
         <Memuat keterangan="Memeriksa sesi Anda..." />
@@ -16,7 +30,7 @@ export function RuteTerlindungi({ children }: { children: ReactNode }) {
   }
 
   if (!terautentikasi) {
-    return <Navigate to="/masuk" replace state={{ dari: lokasi.pathname }} />;
+    return <Navigate to="/masuk" replace state={{ dari: `${lokasi.pathname}${lokasi.search}` }} />;
   }
 
   return <>{children}</>;

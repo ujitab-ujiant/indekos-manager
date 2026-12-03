@@ -175,3 +175,29 @@ dialog.indekos-dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Bilah kemajuan native (<progress>) — aturan vendor terpisah sesuai modern-web-guidance */
+.indekos-progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.5rem;
+  border: 0 solid;
+  border-radius: 9999px;
+  overflow: clip;
+  background-color: var(--color-permukaan-halus);
+}
+
+.indekos-progress::-webkit-progress-bar {
+  background-color: var(--color-permukaan-halus);
+}
+
+.indekos-progress::-webkit-progress-value {
+  background-color: var(--color-marun);
+  border-radius: 9999px;
+  transition: inline-size 150ms ease;
+}
+
+.indekos-progress::-moz-progress-bar {
+  background-color: var(--color-marun);
+  border-radius: 9999px;
+}

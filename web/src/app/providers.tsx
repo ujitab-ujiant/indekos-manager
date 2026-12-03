@@ -28,7 +28,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <GalatBatas>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider lewatiRefreshAwal={false} onKeluar={() => queryClient.clear()}>
+            {children}
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </GalatBatas>
