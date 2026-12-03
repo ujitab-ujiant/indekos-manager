@@ -112,7 +112,7 @@ describe("alur halaman awal, autentikasi, 2FA QR, dan perangkat aktif W1", () =>
     expect(screen.getByRole("heading", { name: "Punya Kos Sendiri Uji?" })).toBeInTheDocument();
     expect(screen.getAllByText("KosMandiri").length).toBeGreaterThan(0);
     expect(screen.getByText("Poin satu otomatis")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Daftar sebagai Pemilik Kos" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Mulai Kelola Kos" }).length).toBeGreaterThan(0);
   });
 
   it("melakukan pendaftaran dengan autocomplete new-password dan menampilkan pesan non-enumeratif", async () => {

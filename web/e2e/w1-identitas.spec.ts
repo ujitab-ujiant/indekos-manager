@@ -312,6 +312,34 @@ test("alur publik halaman awal, daftar, verifikasi email, masuk, profil, dan kel
   ).toBeVisible();
 });
 
+test("alur klik Mulai Kelola Kos saat belum login menjaga pesan konteks dan redirect ke /daftar-pemilik", async ({
+  page,
+}) => {
+  await pasangMockApiW1(page);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Mulai Kelola Kos" }).first().click();
+
+  await expect(page).toHaveURL(/\/masuk$/);
+  await expect(
+    page.getByText(/Masuk dengan akun Anda, atau daftar akun gratis dulu/i),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Daftar sekarang" }).click();
+  await expect(page).toHaveURL(/\/daftar$/);
+  await expect(
+    page.getByText(/Masuk dengan akun Anda, atau daftar akun gratis dulu/i),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Masuk di sini" }).click();
+  await expect(page).toHaveURL(/\/masuk$/);
+  await page.getByLabel(/Email atau nomor HP/i).fill("sari@example.invalid");
+  await page.getByLabel(/^Kata sandi/i).fill("sandiaman123");
+  await page.getByRole("button", { name: "Masuk" }).click();
+
+  await expect(page).toHaveURL(/\/daftar-pemilik$/);
+});
+
 test("alur aktivasi 2FA QR Code, kode cadangan, login tantangan 2FA, dan cabut perangkat", async ({
   page,
 }) => {

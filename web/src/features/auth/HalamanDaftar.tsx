@@ -23,6 +23,14 @@ type FormDaftar = z.infer<typeof skemaDaftar>;
 export function HalamanDaftar() {
   const { api } = useAuth();
   const location = useLocation();
+  const stateObj =
+    typeof location.state === "object" && location.state !== null
+      ? (location.state as { pesanKonteks?: unknown })
+      : {};
+  const pesanKonteks =
+    typeof stateObj.pesanKonteks === "string" && stateObj.pesanKonteks
+      ? stateObj.pesanKonteks
+      : null;
   const [pesanSukses, setPesanSukses] = useState<string | null>(null);
   const [galatUmum, setGalatUmum] = useState<string | null>(null);
 
@@ -99,6 +107,11 @@ export function HalamanDaftar() {
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        {pesanKonteks ? (
+          <div className="rounded-lg border border-[var(--color-emas-garis)] bg-[var(--color-emas-lembut)] px-3.5 py-2.5 text-sm text-[var(--color-emas)]">
+            {pesanKonteks}
+          </div>
+        ) : null}
         {galatUmum ? (
           <div
             role="alert"

@@ -166,16 +166,20 @@ export function HalamanAwal() {
                   {awal.subjudul_pemilik ||
                     "Dari akun yang sama, beralih ke mode Pemilik untuk mencatat kamar, kontrak, pembayaran cepat, dan laporan kas secara tertib."}
                 </p>
+                <p className="text-xs text-[var(--color-teks-redup)]">
+                  Satu akun untuk semua: masuk atau daftar gratis dulu, lalu ajukan verifikasi
+                  properti untuk membuka mode Pemilik.
+                </p>
                 <div className="pt-1">
                   <Link
                     to="/daftar-pemilik"
                     state={{
                       pesanKonteks:
-                        "Masuk atau daftar akun terlebih dahulu, lalu lengkapi verifikasi untuk membuka mode Pemilik Kos.",
+                        "Masuk dengan akun Anda, atau daftar akun gratis dulu. Setelah itu Anda diarahkan ke pengajuan verifikasi pemilik kos.",
                     }}
                     className={kelasTombolUtama}
                   >
-                    Daftar sebagai Pemilik Kos
+                    Mulai Kelola Kos
                   </Link>
                 </div>
               </div>
@@ -228,7 +232,7 @@ export function HalamanAwal() {
               to="/daftar-pemilik"
               className="inline-flex min-h-11 items-center hover:text-[var(--color-teks)]"
             >
-              Jadi Pemilik Kos
+              Mulai Kelola Kos
             </Link>
           </div>
         </div>
