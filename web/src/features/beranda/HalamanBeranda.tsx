@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Dialog } from "@/components/ui/Dialog";
 import { Kartu } from "@/components/ui/Kartu";
 import { Lencana } from "@/components/ui/Lencana";
@@ -21,7 +22,7 @@ interface ContohKamar {
   status: "tersedia" | "terisi" | "sebagian";
 }
 
-const DATA_PRATINJAU: ContohKamar[] = [
+const DATA_RINGKASAN: ContohKamar[] = [
   {
     id: "k-101",
     nomor: "Kamar 101",
@@ -49,10 +50,16 @@ const DATA_PRATINJAU: ContohKamar[] = [
 ];
 
 export function HalamanBeranda() {
-  const { api, modeAktif } = useAuth();
+  const { api, sesi, modeAktif } = useAuth();
   const { can } = useIzin();
   const { tampilkan } = useToast();
   const [dialogTerbuka, setDialogTerbuka] = useState(false);
+
+  const punyaWorkspaceKelola = Boolean(sesi?.keanggotaan && sesi.keanggotaan.length > 0);
+  const wajib2FA =
+    Boolean(sesi?.pengguna.peranPlatform) ||
+    Boolean(sesi?.keanggotaan?.some((k) => k.peran_sistem === "owner"));
+  const belumAktif2FA = wajib2FA && !sesi?.pengguna.totpAktif;
 
   const queryKesiapan = useQuery({
     queryKey: ["api-kesehatan"],
@@ -100,7 +107,7 @@ export function HalamanBeranda() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-[var(--color-teks)] sm:text-2xl">
-            Ringkasan Kerangka Web
+            Halo, {sesi?.pengguna.nama ?? "Pengguna"}
           </h1>
           <p className="mt-1 text-sm text-[var(--color-teks-sekunder)]">
             Konteks aktif:{" "}
@@ -122,6 +129,59 @@ export function HalamanBeranda() {
           ) : null}
         </div>
       </div>
+
+      {belumAktif2FA ? (
+        <Kartu>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2">
+                <Lencana varian="peringatan">Wajib 2FA</Lencana>
+                <p className="text-sm font-semibold text-[var(--color-teks)]">
+                  Aktifkan Autentikasi Dua Langkah
+                </p>
+              </div>
+              <p className="text-xs text-[var(--color-teks-sekunder)]">
+                Akun Pemilik Kos dan Dev Admin diwajibkan menyalakan 2FA TOTP melalui halaman
+                Profil.
+              </p>
+            </div>
+            <Link
+              to="/profil"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-marun-hover)]"
+            >
+              Aktifkan 2FA Sekarang
+            </Link>
+          </div>
+        </Kartu>
+      ) : null}
+
+      {!punyaWorkspaceKelola ? (
+        <Kartu
+          judul="Mulai Kelola Properti Kos Anda"
+          subjudul="Anda saat ini masuk sebagai akun Pengguna."
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-sm text-[var(--color-teks-sekunder)]">
+              Ingin mencatat kamar, kontrak sewa, dan kas properti kos? Ajukan verifikasi pemilik
+              kos atau aktivasi undangan dari pengelola Anda.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/daftar-pemilik"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-marun)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-marun-hover)]"
+              >
+                Daftar sebagai Pemilik Kos
+              </Link>
+              <Link
+                to="/profil"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-garis-tegas)] bg-[var(--color-permukaan)] px-4 py-2 text-sm font-medium text-[var(--color-teks)] hover:bg-[var(--color-permukaan-halus)]"
+              >
+                Pengaturan Akun &amp; 2FA
+              </Link>
+            </div>
+          </div>
+        </Kartu>
+      ) : null}
 
       {/* Ringkasan metrik 3 kolom */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -145,7 +205,7 @@ export function HalamanBeranda() {
                 <Lencana varian="emas">DB: {queryKesiapan.data.ready.database}</Lencana>
               </div>
               <p className="text-xs text-[var(--color-teks-sekunder)]">
-                Terhubung langsung ke endpoint OpenAPI `/healthz` dan `/readyz`.
+                Terhubung langsung ke endpoint `/healthz` dan `/readyz`.
               </p>
             </div>
           )}
@@ -174,13 +234,15 @@ export function HalamanBeranda() {
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[var(--color-teks)]">
-            Contoh Daftar Kamar Responsif
+            Pratinjau Daftar Kamar
           </h2>
-          <span className="text-xs text-[var(--color-teks-sekunder)]">Data pratinjau W0</span>
+          <span className="text-xs text-[var(--color-teks-sekunder)]">
+            Modul kamar hadir di Fase W2
+          </span>
         </div>
         <TabelKartu
-          keterangan="Contoh daftar kamar pratinjau fase W0"
-          data={DATA_PRATINJAU}
+          keterangan="Contoh daftar kamar responsif"
+          data={DATA_RINGKASAN}
           ambilKunci={(r) => r.id}
           kolomUtama={{
             kunci: "nomor",
