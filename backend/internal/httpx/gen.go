@@ -6,9 +6,245 @@
 package httpx
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
+	"time"
+
+	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// Defines values for BuatUndanganRequestJenis.
+const (
+	Penghuni BuatUndanganRequestJenis = "penghuni"
+	Staf     BuatUndanganRequestJenis = "staf"
+)
+
+// Valid indicates whether the value is a known member of the BuatUndanganRequestJenis enum.
+func (e BuatUndanganRequestJenis) Valid() bool {
+	switch e {
+	case Penghuni:
+		return true
+	case Staf:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DokumenPengajuanItemJenis.
+const (
+	DokumenPengajuanItemJenisBuktiKepemilikan DokumenPengajuanItemJenis = "bukti_kepemilikan"
+	DokumenPengajuanItemJenisFotoDepan        DokumenPengajuanItemJenis = "foto_depan"
+	DokumenPengajuanItemJenisKtp              DokumenPengajuanItemJenis = "ktp"
+	DokumenPengajuanItemJenisPasFoto          DokumenPengajuanItemJenis = "pas_foto"
+)
+
+// Valid indicates whether the value is a known member of the DokumenPengajuanItemJenis enum.
+func (e DokumenPengajuanItemJenis) Valid() bool {
+	switch e {
+	case DokumenPengajuanItemJenisBuktiKepemilikan:
+		return true
+	case DokumenPengajuanItemJenisFotoDepan:
+		return true
+	case DokumenPengajuanItemJenisKtp:
+		return true
+	case DokumenPengajuanItemJenisPasFoto:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for KeputusanDevRequestKeputusan.
+const (
+	MintaRevisi KeputusanDevRequestKeputusan = "minta_revisi"
+	Setujui     KeputusanDevRequestKeputusan = "setujui"
+	Tolak       KeputusanDevRequestKeputusan = "tolak"
+)
+
+// Valid indicates whether the value is a known member of the KeputusanDevRequestKeputusan enum.
+func (e KeputusanDevRequestKeputusan) Valid() bool {
+	switch e {
+	case MintaRevisi:
+		return true
+	case Setujui:
+		return true
+	case Tolak:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MasukRequestKanal.
+const (
+	Mobile MasukRequestKanal = "mobile"
+	Web    MasukRequestKanal = "web"
+)
+
+// Valid indicates whether the value is a known member of the MasukRequestKanal enum.
+func (e MasukRequestKanal) Valid() bool {
+	switch e {
+	case Mobile:
+		return true
+	case Web:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SimpanDrafOwnerRequestJenisPemilik.
+const (
+	BadanUsaha SimpanDrafOwnerRequestJenisPemilik = "badan_usaha"
+	Perorangan SimpanDrafOwnerRequestJenisPemilik = "perorangan"
+)
+
+// Valid indicates whether the value is a known member of the SimpanDrafOwnerRequestJenisPemilik enum.
+func (e SimpanDrafOwnerRequestJenisPemilik) Valid() bool {
+	switch e {
+	case BadanUsaha:
+		return true
+	case Perorangan:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PostOnboardingOwnerDokumenMultipartBodyJenis.
+const (
+	PostOnboardingOwnerDokumenMultipartBodyJenisBuktiKepemilikan PostOnboardingOwnerDokumenMultipartBodyJenis = "bukti_kepemilikan"
+	PostOnboardingOwnerDokumenMultipartBodyJenisFotoDepan        PostOnboardingOwnerDokumenMultipartBodyJenis = "foto_depan"
+	PostOnboardingOwnerDokumenMultipartBodyJenisKtp              PostOnboardingOwnerDokumenMultipartBodyJenis = "ktp"
+	PostOnboardingOwnerDokumenMultipartBodyJenisPasFoto          PostOnboardingOwnerDokumenMultipartBodyJenis = "pas_foto"
+)
+
+// Valid indicates whether the value is a known member of the PostOnboardingOwnerDokumenMultipartBodyJenis enum.
+func (e PostOnboardingOwnerDokumenMultipartBodyJenis) Valid() bool {
+	switch e {
+	case PostOnboardingOwnerDokumenMultipartBodyJenisBuktiKepemilikan:
+		return true
+	case PostOnboardingOwnerDokumenMultipartBodyJenisFotoDepan:
+		return true
+	case PostOnboardingOwnerDokumenMultipartBodyJenisKtp:
+		return true
+	case PostOnboardingOwnerDokumenMultipartBodyJenisPasFoto:
+		return true
+	default:
+		return false
+	}
+}
+
+// AktifTOTPResponse defines model for AktifTOTPResponse.
+type AktifTOTPResponse struct {
+	KodeCadangan []string `json:"kode_cadangan"`
+}
+
+// BrandingConfig defines model for BrandingConfig.
+type BrandingConfig struct {
+	LogoUrl string `json:"logo_url"`
+	Nama    string `json:"nama"`
+	Slogan  string `json:"slogan"`
+}
+
+// BuatUndanganRequest defines model for BuatUndanganRequest.
+type BuatUndanganRequest struct {
+	Jenis         BuatUndanganRequestJenis `json:"jenis"`
+	PeranLabel    *string                  `json:"peran_label,omitempty"`
+	TujuanEmail   *string                  `json:"tujuan_email,omitempty"`
+	TujuanNama    string                   `json:"tujuan_nama"`
+	TujuanTelepon *string                  `json:"tujuan_telepon,omitempty"`
+}
+
+// BuatUndanganRequestJenis defines model for BuatUndanganRequest.Jenis.
+type BuatUndanganRequestJenis string
+
+// BuatUndanganResponse defines model for BuatUndanganResponse.
+type BuatUndanganResponse struct {
+	Token    string       `json:"token"`
+	Undangan UndanganItem `json:"undangan"`
+}
+
+// ChecklistDevRequest defines model for ChecklistDevRequest.
+type ChecklistDevRequest struct {
+	CatatanInternal *string         `json:"catatan_internal,omitempty"`
+	Checklist       map[string]bool `json:"checklist"`
+}
+
+// DaftarPengajuanDevResponse defines model for DaftarPengajuanDevResponse.
+type DaftarPengajuanDevResponse struct {
+	Items []RingkasanPengajuanDevItem `json:"items"`
+}
+
+// DaftarPengaturanResponse defines model for DaftarPengaturanResponse.
+type DaftarPengaturanResponse struct {
+	Items []PengaturanItem `json:"items"`
+}
+
+// DaftarRequest defines model for DaftarRequest.
+type DaftarRequest struct {
+	Email    openapi_types.Email `json:"email"`
+	Nama     string              `json:"nama"`
+	Password string              `json:"password"`
+}
+
+// DaftarRetensiResponse defines model for DaftarRetensiResponse.
+type DaftarRetensiResponse struct {
+	Items []RetensiItem `json:"items"`
+}
+
+// DaftarSesiResponse defines model for DaftarSesiResponse.
+type DaftarSesiResponse struct {
+	Items []SesiPerangkatItem `json:"items"`
+}
+
+// DaftarTOTPResponse defines model for DaftarTOTPResponse.
+type DaftarTOTPResponse struct {
+	Secret     string `json:"secret"`
+	UrlOtpauth string `json:"url_otpauth"`
+}
+
+// DaftarUndanganResponse defines model for DaftarUndanganResponse.
+type DaftarUndanganResponse struct {
+	Items []UndanganItem `json:"items"`
+}
+
+// DetailPengajuanDevResponse defines model for DetailPengajuanDevResponse.
+type DetailPengajuanDevResponse struct {
+	CatatanInternal string                 `json:"catatan_internal"`
+	Checklist       map[string]bool        `json:"checklist"`
+	Duplikat        []DuplikatSinyalItem   `json:"duplikat"`
+	PemohonEmail    string                 `json:"pemohon_email"`
+	PemohonNama     string                 `json:"pemohon_nama"`
+	Pengajuan       PengajuanOwnerResponse `json:"pengajuan"`
+}
+
+// DokumenPengajuanItem defines model for DokumenPengajuanItem.
+type DokumenPengajuanItem struct {
+	DibuatAt          time.Time                 `json:"dibuat_at"`
+	Id                string                    `json:"id"`
+	Jenis             DokumenPengajuanItemJenis `json:"jenis"`
+	Mime              string                    `json:"mime"`
+	Ukuran            int64                     `json:"ukuran"`
+	UrlBertandaTangan *string                   `json:"url_bertanda_tangan,omitempty"`
+}
+
+// DokumenPengajuanItemJenis defines model for DokumenPengajuanItem.Jenis.
+type DokumenPengajuanItemJenis string
+
+// DuplikatSinyalItem defines model for DuplikatSinyalItem.
+type DuplikatSinyalItem struct {
+	AlamatProperti *string `json:"alamat_properti,omitempty"`
+	AlamatSama     bool    `json:"alamat_sama"`
+	KtpSama        bool    `json:"ktp_sama"`
+	NamaProperti   string  `json:"nama_properti"`
+	PengajuanId    string  `json:"pengajuan_id"`
+	Status         string  `json:"status"`
+	WaSama         bool    `json:"wa_sama"`
+}
 
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
@@ -21,10 +257,133 @@ type ErrorResponse struct {
 	Pesan string `json:"pesan"`
 }
 
+// HalamanAwalConfig defines model for HalamanAwalConfig.
+type HalamanAwalConfig struct {
+	DaftarKeunggulan             []string `json:"daftar_keunggulan"`
+	Judul                        string   `json:"judul"`
+	Subjudul                     string   `json:"subjudul"`
+	TampilTombolAktivasiPenghuni bool     `json:"tampil_tombol_aktivasi_penghuni"`
+	TampilTombolDaftarPemilik    bool     `json:"tampil_tombol_daftar_pemilik"`
+}
+
 // HealthResponse defines model for HealthResponse.
 type HealthResponse struct {
 	// Status Example: ok
 	Status string `json:"status"`
+}
+
+// InfoUndanganResponse defines model for InfoUndanganResponse.
+type InfoUndanganResponse struct {
+	Jenis         string `json:"jenis"`
+	PeranLabel    string `json:"peran_label"`
+	Sah           bool   `json:"sah"`
+	Status        string `json:"status"`
+	TujuanNama    string `json:"tujuan_nama"`
+	WorkspaceNama string `json:"workspace_nama"`
+}
+
+// KeanggotaanItem defines model for KeanggotaanItem.
+type KeanggotaanItem struct {
+	PeranSistem     string `json:"peran_sistem"`
+	WorkspaceId     string `json:"workspace_id"`
+	WorkspaceNama   string `json:"workspace_nama"`
+	WorkspaceStatus string `json:"workspace_status"`
+}
+
+// KeputusanDevRequest defines model for KeputusanDevRequest.
+type KeputusanDevRequest struct {
+	Alasan          *string                      `json:"alasan,omitempty"`
+	CatatanInternal *string                      `json:"catatan_internal,omitempty"`
+	ItemRevisi      *[]string                    `json:"item_revisi,omitempty"`
+	Keputusan       KeputusanDevRequestKeputusan `json:"keputusan"`
+}
+
+// KeputusanDevRequestKeputusan defines model for KeputusanDevRequest.Keputusan.
+type KeputusanDevRequestKeputusan string
+
+// KeputusanDevResponse defines model for KeputusanDevResponse.
+type KeputusanDevResponse struct {
+	Id          string  `json:"id"`
+	Status      string  `json:"status"`
+	WorkspaceId *string `json:"workspace_id,omitempty"`
+}
+
+// KonfirmasiTOTPRequest defines model for KonfirmasiTOTPRequest.
+type KonfirmasiTOTPRequest struct {
+	Kode string `json:"kode"`
+}
+
+// LupaPasswordRequest defines model for LupaPasswordRequest.
+type LupaPasswordRequest struct {
+	Email openapi_types.Email `json:"email"`
+}
+
+// Masuk2FARequest defines model for Masuk2FARequest.
+type Masuk2FARequest struct {
+	Kode           string `json:"kode"`
+	TantanganToken string `json:"tantangan_token"`
+}
+
+// MasukRequest defines model for MasukRequest.
+type MasukRequest struct {
+	Kanal    *MasukRequestKanal `json:"kanal,omitempty"`
+	Password string             `json:"password"`
+
+	// Pengenal Alamat email atau nomor telepon
+	Pengenal string `json:"pengenal"`
+}
+
+// MasukRequestKanal defines model for MasukRequest.Kanal.
+type MasukRequestKanal string
+
+// MasukResponse defines model for MasukResponse.
+type MasukResponse struct {
+	Membutuhkan2fa bool               `json:"membutuhkan_2fa"`
+	Sesi           *SesiTokenResponse `json:"sesi,omitempty"`
+	TantanganToken *string            `json:"tantangan_token,omitempty"`
+}
+
+// PengajuanOwnerResponse defines model for PengajuanOwnerResponse.
+type PengajuanOwnerResponse struct {
+	AlamatDomisili  string                 `json:"alamat_domisili"`
+	AlamatProperti  string                 `json:"alamat_properti"`
+	AlasanKeputusan *string                `json:"alasan_keputusan,omitempty"`
+	Dokumen         []DokumenPengajuanItem `json:"dokumen"`
+	Id              string                 `json:"id"`
+	ItemRevisi      *[]string              `json:"item_revisi,omitempty"`
+	JenisPemilik    string                 `json:"jenis_pemilik"`
+	KontakProperti  string                 `json:"kontak_properti"`
+	KtpTerisi       bool                   `json:"ktp_terisi"`
+	NamaKtp         string                 `json:"nama_ktp"`
+	NamaProperti    string                 `json:"nama_properti"`
+	NomorWa         string                 `json:"nomor_wa"`
+	PerkiraanKamar  int                    `json:"perkiraan_kamar"`
+	Status          string                 `json:"status"`
+	WorkspaceId     *string                `json:"workspace_id,omitempty"`
+}
+
+// PengaturanItem defines model for PengaturanItem.
+type PengaturanItem struct {
+	Kunci     string         `json:"kunci"`
+	Nilai     map[string]any `json:"nilai"`
+	UpdatedAt time.Time      `json:"updated_at"`
+}
+
+// PesanResponse defines model for PesanResponse.
+type PesanResponse struct {
+	Pesan string `json:"pesan"`
+}
+
+// PlatformPublicConfig defines model for PlatformPublicConfig.
+type PlatformPublicConfig struct {
+	Branding    BrandingConfig    `json:"branding"`
+	HalamanAwal HalamanAwalConfig `json:"halaman_awal"`
+}
+
+// ProfilSayaResponse defines model for ProfilSayaResponse.
+type ProfilSayaResponse struct {
+	Akun        RingkasanAkun     `json:"akun"`
+	Keanggotaan []KeanggotaanItem `json:"keanggotaan"`
 }
 
 // ReadyResponse defines model for ReadyResponse.
@@ -36,8 +395,305 @@ type ReadyResponse struct {
 	Status string `json:"status"`
 }
 
+// RefreshRequest defines model for RefreshRequest.
+type RefreshRequest struct {
+	RefreshToken *string `json:"refresh_token,omitempty"`
+}
+
+// ResetPasswordRequest defines model for ResetPasswordRequest.
+type ResetPasswordRequest struct {
+	PasswordBaru string `json:"password_baru"`
+	Token        string `json:"token"`
+}
+
+// RetensiItem defines model for RetensiItem.
+type RetensiItem struct {
+	Aktif          bool      `json:"aktif"`
+	Jenis          string    `json:"jenis"`
+	Keterangan     string    `json:"keterangan"`
+	MasaSimpanHari int       `json:"masa_simpan_hari"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+// RingkasanAkun defines model for RingkasanAkun.
+type RingkasanAkun struct {
+	Email              string  `json:"email"`
+	EmailTerverifikasi bool    `json:"email_terverifikasi"`
+	Id                 string  `json:"id"`
+	Nama               string  `json:"nama"`
+	PeranPlatform      *string `json:"peran_platform,omitempty"`
+	Telepon            *string `json:"telepon,omitempty"`
+	TotpAktif          bool    `json:"totp_aktif"`
+}
+
+// RingkasanPengajuanDevItem defines model for RingkasanPengajuanDevItem.
+type RingkasanPengajuanDevItem struct {
+	AlamatProperti *string    `json:"alamat_properti,omitempty"`
+	DibuatAt       time.Time  `json:"dibuat_at"`
+	DikirimAt      *time.Time `json:"dikirim_at,omitempty"`
+	Id             string     `json:"id"`
+	NamaProperti   string     `json:"nama_properti"`
+	PemohonEmail   *string    `json:"pemohon_email,omitempty"`
+	PemohonNama    string     `json:"pemohon_nama"`
+	PerkiraanKamar int        `json:"perkiraan_kamar"`
+	Status         string     `json:"status"`
+	UmurJam        float32    `json:"umur_jam"`
+}
+
+// SesiPerangkatItem defines model for SesiPerangkatItem.
+type SesiPerangkatItem struct {
+	DibuatAt          time.Time  `json:"dibuat_at"`
+	Id                string     `json:"id"`
+	Ip                *string    `json:"ip,omitempty"`
+	Kanal             string     `json:"kanal"`
+	KedaluwarsaAt     time.Time  `json:"kedaluwarsa_at"`
+	SesiSaatIni       bool       `json:"sesi_saat_ini"`
+	TerakhirDipakaiAt *time.Time `json:"terakhir_dipakai_at,omitempty"`
+	UserAgent         string     `json:"user_agent"`
+}
+
+// SesiTokenResponse defines model for SesiTokenResponse.
+type SesiTokenResponse struct {
+	AccessToken   string        `json:"access_token"`
+	Akun          RingkasanAkun `json:"akun"`
+	KedaluwarsaAt time.Time     `json:"kedaluwarsa_at"`
+
+	// RefreshToken Hanya dikembalikan pada kanal mobile
+	RefreshToken *string `json:"refresh_token,omitempty"`
+}
+
+// SimpanDrafOwnerRequest defines model for SimpanDrafOwnerRequest.
+type SimpanDrafOwnerRequest struct {
+	AlamatDomisili string                             `json:"alamat_domisili"`
+	AlamatProperti string                             `json:"alamat_properti"`
+	JenisPemilik   SimpanDrafOwnerRequestJenisPemilik `json:"jenis_pemilik"`
+	KontakProperti *string                            `json:"kontak_properti,omitempty"`
+	NamaKtp        string                             `json:"nama_ktp"`
+	NamaProperti   string                             `json:"nama_properti"`
+	NomorKtp       *string                            `json:"nomor_ktp,omitempty"`
+	NomorWa        string                             `json:"nomor_wa"`
+	PerkiraanKamar int                                `json:"perkiraan_kamar"`
+}
+
+// SimpanDrafOwnerRequestJenisPemilik defines model for SimpanDrafOwnerRequest.JenisPemilik.
+type SimpanDrafOwnerRequestJenisPemilik string
+
+// TerimaUndanganRequest defines model for TerimaUndanganRequest.
+type TerimaUndanganRequest struct {
+	Password *string `json:"password,omitempty"`
+	Token    string  `json:"token"`
+}
+
+// TokenRequest defines model for TokenRequest.
+type TokenRequest struct {
+	Token string `json:"token"`
+}
+
+// UbahPengaturanRequest defines model for UbahPengaturanRequest.
+type UbahPengaturanRequest struct {
+	Nilai map[string]any `json:"nilai"`
+}
+
+// UbahRetensiRequest defines model for UbahRetensiRequest.
+type UbahRetensiRequest struct {
+	Aktif          bool `json:"aktif"`
+	MasaSimpanHari int  `json:"masa_simpan_hari"`
+}
+
+// UndanganItem defines model for UndanganItem.
+type UndanganItem struct {
+	DibuatAt      time.Time `json:"dibuat_at"`
+	Id            string    `json:"id"`
+	Jenis         string    `json:"jenis"`
+	KedaluwarsaAt time.Time `json:"kedaluwarsa_at"`
+	PeranLabel    string    `json:"peran_label"`
+	Status        string    `json:"status"`
+	TujuanEmail   *string   `json:"tujuan_email,omitempty"`
+	TujuanNama    string    `json:"tujuan_nama"`
+	TujuanTelepon *string   `json:"tujuan_telepon,omitempty"`
+	WorkspaceId   string    `json:"workspace_id"`
+}
+
+// GetDevPengajuanParams defines parameters for GetDevPengajuan.
+type GetDevPengajuanParams struct {
+	Status *string `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// PostOnboardingOwnerDokumenMultipartBody defines body for PostOnboardingOwnerDokumen for multipart/form-data ContentType.
+type PostOnboardingOwnerDokumenMultipartBody struct {
+	Berkas openapi_types.File                           `json:"berkas"`
+	Jenis  PostOnboardingOwnerDokumenMultipartBodyJenis `json:"jenis"`
+}
+
+// PostOnboardingOwnerDokumenMultipartBodyJenis defines model for PostOnboardingOwnerDokumenMultipartBody.Jenis.
+type PostOnboardingOwnerDokumenMultipartBodyJenis string
+
+// GetUndanganCekParams defines parameters for GetUndanganCek.
+type GetUndanganCekParams struct {
+	Token string `form:"token" json:"token"`
+}
+
+// PostAuthDaftarJSONRequestBody defines body for PostAuthDaftar for application/json ContentType.
+type PostAuthDaftarJSONRequestBody = DaftarRequest
+
+// PostAuthKeluarJSONRequestBody defines body for PostAuthKeluar for application/json ContentType.
+type PostAuthKeluarJSONRequestBody = RefreshRequest
+
+// PostAuthLupaPasswordJSONRequestBody defines body for PostAuthLupaPassword for application/json ContentType.
+type PostAuthLupaPasswordJSONRequestBody = LupaPasswordRequest
+
+// PostAuthMasukJSONRequestBody defines body for PostAuthMasuk for application/json ContentType.
+type PostAuthMasukJSONRequestBody = MasukRequest
+
+// PostAuthMasuk2FAJSONRequestBody defines body for PostAuthMasuk2FA for application/json ContentType.
+type PostAuthMasuk2FAJSONRequestBody = Masuk2FARequest
+
+// PostAuthRefreshJSONRequestBody defines body for PostAuthRefresh for application/json ContentType.
+type PostAuthRefreshJSONRequestBody = RefreshRequest
+
+// PostAuthResetPasswordJSONRequestBody defines body for PostAuthResetPassword for application/json ContentType.
+type PostAuthResetPasswordJSONRequestBody = ResetPasswordRequest
+
+// PostAuthSetupDevAdminJSONRequestBody defines body for PostAuthSetupDevAdmin for application/json ContentType.
+type PostAuthSetupDevAdminJSONRequestBody = ResetPasswordRequest
+
+// PostAuthVerifikasiEmailJSONRequestBody defines body for PostAuthVerifikasiEmail for application/json ContentType.
+type PostAuthVerifikasiEmailJSONRequestBody = TokenRequest
+
+// PutDevPengajuanChecklistJSONRequestBody defines body for PutDevPengajuanChecklist for application/json ContentType.
+type PutDevPengajuanChecklistJSONRequestBody = ChecklistDevRequest
+
+// PostDevPengajuanKeputusanJSONRequestBody defines body for PostDevPengajuanKeputusan for application/json ContentType.
+type PostDevPengajuanKeputusanJSONRequestBody = KeputusanDevRequest
+
+// PutDevPengaturanJSONRequestBody defines body for PutDevPengaturan for application/json ContentType.
+type PutDevPengaturanJSONRequestBody = UbahPengaturanRequest
+
+// PutDevRetensiJSONRequestBody defines body for PutDevRetensi for application/json ContentType.
+type PutDevRetensiJSONRequestBody = UbahRetensiRequest
+
+// PostMe2FAKonfirmasiJSONRequestBody defines body for PostMe2FAKonfirmasi for application/json ContentType.
+type PostMe2FAKonfirmasiJSONRequestBody = KonfirmasiTOTPRequest
+
+// PostOnboardingOwnerDokumenMultipartRequestBody defines body for PostOnboardingOwnerDokumen for multipart/form-data ContentType.
+type PostOnboardingOwnerDokumenMultipartRequestBody PostOnboardingOwnerDokumenMultipartBody
+
+// PutOnboardingOwnerDrafJSONRequestBody defines body for PutOnboardingOwnerDraf for application/json ContentType.
+type PutOnboardingOwnerDrafJSONRequestBody = SimpanDrafOwnerRequest
+
+// PostUndanganJSONRequestBody defines body for PostUndangan for application/json ContentType.
+type PostUndanganJSONRequestBody = BuatUndanganRequest
+
+// PostUndanganTerimaJSONRequestBody defines body for PostUndanganTerima for application/json ContentType.
+type PostUndanganTerimaJSONRequestBody = TerimaUndanganRequest
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
+	// PostAuthDaftar Daftar akun baru dan kirim email verifikasi
+	// (POST /api/v1/auth/daftar)
+	PostAuthDaftar(w http.ResponseWriter, r *http.Request)
+	// PostAuthKeluar Keluar dan cabut sesi refresh saat ini
+	// (POST /api/v1/auth/keluar)
+	PostAuthKeluar(w http.ResponseWriter, r *http.Request)
+	// PostAuthLupaPassword Minta tautan reset kata sandi lewat email
+	// (POST /api/v1/auth/lupa-password)
+	PostAuthLupaPassword(w http.ResponseWriter, r *http.Request)
+	// PostAuthMasuk Masuk dengan email atau telepon serta kata sandi
+	// (POST /api/v1/auth/masuk)
+	PostAuthMasuk(w http.ResponseWriter, r *http.Request)
+	// PostAuthMasuk2FA Selesaikan login dengan kode TOTP 6 digit atau kode cadangan
+	// (POST /api/v1/auth/masuk/2fa)
+	PostAuthMasuk2FA(w http.ResponseWriter, r *http.Request)
+	// PostAuthRefresh Putar refresh token (cookie HttpOnly + X-Requested-With untuk web, atau JSON body untuk mobile)
+	// (POST /api/v1/auth/refresh)
+	PostAuthRefresh(w http.ResponseWriter, r *http.Request)
+	// PostAuthResetPassword Atur ulang kata sandi memakai token sekali pakai dan cabut semua sesi aktif
+	// (POST /api/v1/auth/reset-password)
+	PostAuthResetPassword(w http.ResponseWriter, r *http.Request)
+	// PostAuthSetupDevAdmin Tetapkan kata sandi awal akun dev admin memakai token sekali pakai dari CLI
+	// (POST /api/v1/auth/setup-dev-admin)
+	PostAuthSetupDevAdmin(w http.ResponseWriter, r *http.Request)
+	// PostAuthVerifikasiEmail Verifikasi email dengan token sekali pakai
+	// (POST /api/v1/auth/verifikasi-email)
+	PostAuthVerifikasiEmail(w http.ResponseWriter, r *http.Request)
+	// GetDevPengajuan Antrean pengajuan verifikasi Owner (khusus peran dev_* ber-2FA)
+	// (GET /api/v1/dev/pengajuan)
+	GetDevPengajuan(w http.ResponseWriter, r *http.Request, params GetDevPengajuanParams)
+	// GetDevPengajuanDetail Detail pengajuan Owner, URL dokumen bertanda tangan, dan sinyal duplikat
+	// (GET /api/v1/dev/pengajuan/{pengajuan_id})
+	GetDevPengajuanDetail(w http.ResponseWriter, r *http.Request, pengajuanId string)
+	// PutDevPengajuanChecklist Simpan checklist verifikasi dan catatan internal peninjau
+	// (PUT /api/v1/dev/pengajuan/{pengajuan_id}/checklist)
+	PutDevPengajuanChecklist(w http.ResponseWriter, r *http.Request, pengajuanId string)
+	// PostDevPengajuanKeputusan Putuskan pengajuan Owner (setujui, minta_revisi, atau tolak)
+	// (POST /api/v1/dev/pengajuan/{pengajuan_id}/keputusan)
+	PostDevPengajuanKeputusan(w http.ResponseWriter, r *http.Request, pengajuanId string)
+	// PostDevPengajuanTinjau Tandai pengajuan sedang ditinjau
+	// (POST /api/v1/dev/pengajuan/{pengajuan_id}/tinjau)
+	PostDevPengajuanTinjau(w http.ResponseWriter, r *http.Request, pengajuanId string)
+	// GetDevPengaturan Daftar seluruh pengaturan platform (termasuk branding dan halaman awal)
+	// (GET /api/v1/dev/pengaturan)
+	GetDevPengaturan(w http.ResponseWriter, r *http.Request)
+	// PutDevPengaturan Ubah pengaturan platform tanpa deploy (hanya dev_admin ber-2FA)
+	// (PUT /api/v1/dev/pengaturan/{kunci})
+	PutDevPengaturan(w http.ResponseWriter, r *http.Request, kunci string)
+	// GetDevRetensi Daftar kebijakan retensi berkas
+	// (GET /api/v1/dev/retensi)
+	GetDevRetensi(w http.ResponseWriter, r *http.Request)
+	// PutDevRetensi Ubah masa simpan kebijakan retensi berkas (hanya dev_admin ber-2FA)
+	// (PUT /api/v1/dev/retensi/{jenis})
+	PutDevRetensi(w http.ResponseWriter, r *http.Request, jenis string)
+	// GetMe Profil akun saat ini beserta daftar keanggotaan workspace
+	// (GET /api/v1/me)
+	GetMe(w http.ResponseWriter, r *http.Request)
+	// PostMe2FADaftar Mulai pendaftaran TOTP 2FA dan hasilkan URI otpauth
+	// (POST /api/v1/me/2fa/daftar)
+	PostMe2FADaftar(w http.ResponseWriter, r *http.Request)
+	// PostMe2FAKonfirmasi Aktifkan 2FA setelah verifikasi kode 6 digit dan kembalikan kode cadangan
+	// (POST /api/v1/me/2fa/konfirmasi)
+	PostMe2FAKonfirmasi(w http.ResponseWriter, r *http.Request)
+	// DeleteMeSesiSemua Keluar dari semua perangkat
+	// (DELETE /api/v1/me/sesi)
+	DeleteMeSesiSemua(w http.ResponseWriter, r *http.Request)
+	// GetMeSesi Daftar perangkat/sesi refresh aktif milik akun saat ini
+	// (GET /api/v1/me/sesi)
+	GetMeSesi(w http.ResponseWriter, r *http.Request)
+	// DeleteMeSesiSatu Cabut satu sesi perangkat milik akun saat ini
+	// (DELETE /api/v1/me/sesi/{sesi_id})
+	DeleteMeSesiSatu(w http.ResponseWriter, r *http.Request, sesiId string)
+	// GetOnboardingOwner Ambil status pengajuan Owner terbaru milik akun saat ini
+	// (GET /api/v1/onboarding/owner)
+	GetOnboardingOwner(w http.ResponseWriter, r *http.Request)
+	// PostOnboardingOwnerDokumen Unggah dokumen verifikasi Owner (maks 5 MB; JPEG/PNG/PDF)
+	// (POST /api/v1/onboarding/owner/dokumen)
+	PostOnboardingOwnerDokumen(w http.ResponseWriter, r *http.Request)
+	// DeleteOnboardingOwnerDokumen Hapus dokumen dari draf pengajuan Owner
+	// (DELETE /api/v1/onboarding/owner/dokumen/{dokumen_id})
+	DeleteOnboardingOwnerDokumen(w http.ResponseWriter, r *http.Request, dokumenId string)
+	// PutOnboardingOwnerDraf Simpan atau perbarui draf pengajuan Owner (profil, properti, KTP terenkripsi)
+	// (PUT /api/v1/onboarding/owner/draf)
+	PutOnboardingOwnerDraf(w http.ResponseWriter, r *http.Request)
+	// PostOnboardingOwnerKirim Kirim pengajuan Owner untuk ditinjau Dev Admin
+	// (POST /api/v1/onboarding/owner/kirim)
+	PostOnboardingOwnerKirim(w http.ResponseWriter, r *http.Request)
+	// GetPlatformConfig Konfigurasi publik platform (branding dan halaman awal tanpa deploy ulang)
+	// (GET /api/v1/platform/config)
+	GetPlatformConfig(w http.ResponseWriter, r *http.Request)
+	// GetUndangan Daftar undangan di workspace aktif (membutuhkan header X-Workspace-Id)
+	// (GET /api/v1/undangan)
+	GetUndangan(w http.ResponseWriter, r *http.Request)
+	// PostUndangan Buat undangan staf atau penghuni sekali pakai di workspace aktif
+	// (POST /api/v1/undangan)
+	PostUndangan(w http.ResponseWriter, r *http.Request)
+	// GetUndanganCek Periksa keabsahan token undangan sebelum diterima
+	// (GET /api/v1/undangan/cek)
+	GetUndanganCek(w http.ResponseWriter, r *http.Request, params GetUndanganCekParams)
+	// PostUndanganTerima Terima undangan sekali pakai dan hubungkan akun
+	// (POST /api/v1/undangan/terima)
+	PostUndanganTerima(w http.ResponseWriter, r *http.Request)
+	// DeleteUndangan Cabut undangan yang belum dipakai pada workspace aktif
+	// (DELETE /api/v1/undangan/{undangan_id})
+	DeleteUndangan(w http.ResponseWriter, r *http.Request, undanganId string)
 	// GetHealthz Liveness probe aplikasi
 	// (GET /healthz)
 	GetHealthz(w http.ResponseWriter, r *http.Request)
@@ -54,6 +710,642 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
+
+// PostAuthDaftar operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthDaftar(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthDaftar(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthKeluar operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthKeluar(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthKeluar(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthLupaPassword operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthLupaPassword(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthLupaPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthMasuk operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthMasuk(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthMasuk(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthMasuk2FA operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthMasuk2FA(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthMasuk2FA(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthRefresh operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthRefresh(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthRefresh(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthResetPassword operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthResetPassword(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthResetPassword(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthSetupDevAdmin operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthSetupDevAdmin(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthSetupDevAdmin(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostAuthVerifikasiEmail operation middleware
+func (siw *ServerInterfaceWrapper) PostAuthVerifikasiEmail(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostAuthVerifikasiEmail(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDevPengajuan operation middleware
+func (siw *ServerInterfaceWrapper) GetDevPengajuan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetDevPengajuanParams
+
+	// ------------- Optional query parameter "status" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "status", r.URL.Query(), &params.Status, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDevPengajuan(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDevPengajuanDetail operation middleware
+func (siw *ServerInterfaceWrapper) GetDevPengajuanDetail(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "pengajuan_id" -------------
+	var pengajuanId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "pengajuan_id", r.PathValue("pengajuan_id"), &pengajuanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pengajuan_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDevPengajuanDetail(w, r, pengajuanId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutDevPengajuanChecklist operation middleware
+func (siw *ServerInterfaceWrapper) PutDevPengajuanChecklist(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "pengajuan_id" -------------
+	var pengajuanId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "pengajuan_id", r.PathValue("pengajuan_id"), &pengajuanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pengajuan_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutDevPengajuanChecklist(w, r, pengajuanId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostDevPengajuanKeputusan operation middleware
+func (siw *ServerInterfaceWrapper) PostDevPengajuanKeputusan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "pengajuan_id" -------------
+	var pengajuanId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "pengajuan_id", r.PathValue("pengajuan_id"), &pengajuanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pengajuan_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostDevPengajuanKeputusan(w, r, pengajuanId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostDevPengajuanTinjau operation middleware
+func (siw *ServerInterfaceWrapper) PostDevPengajuanTinjau(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "pengajuan_id" -------------
+	var pengajuanId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "pengajuan_id", r.PathValue("pengajuan_id"), &pengajuanId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "pengajuan_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostDevPengajuanTinjau(w, r, pengajuanId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDevPengaturan operation middleware
+func (siw *ServerInterfaceWrapper) GetDevPengaturan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDevPengaturan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutDevPengaturan operation middleware
+func (siw *ServerInterfaceWrapper) PutDevPengaturan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "kunci" -------------
+	var kunci string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "kunci", r.PathValue("kunci"), &kunci, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "kunci", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutDevPengaturan(w, r, kunci)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetDevRetensi operation middleware
+func (siw *ServerInterfaceWrapper) GetDevRetensi(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetDevRetensi(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutDevRetensi operation middleware
+func (siw *ServerInterfaceWrapper) PutDevRetensi(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "jenis" -------------
+	var jenis string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "jenis", r.PathValue("jenis"), &jenis, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "jenis", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutDevRetensi(w, r, jenis)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMe operation middleware
+func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMe(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostMe2FADaftar operation middleware
+func (siw *ServerInterfaceWrapper) PostMe2FADaftar(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostMe2FADaftar(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostMe2FAKonfirmasi operation middleware
+func (siw *ServerInterfaceWrapper) PostMe2FAKonfirmasi(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostMe2FAKonfirmasi(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteMeSesiSemua operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMeSesiSemua(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteMeSesiSemua(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetMeSesi operation middleware
+func (siw *ServerInterfaceWrapper) GetMeSesi(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMeSesi(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteMeSesiSatu operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMeSesiSatu(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "sesi_id" -------------
+	var sesiId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "sesi_id", r.PathValue("sesi_id"), &sesiId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "sesi_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteMeSesiSatu(w, r, sesiId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetOnboardingOwner operation middleware
+func (siw *ServerInterfaceWrapper) GetOnboardingOwner(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetOnboardingOwner(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostOnboardingOwnerDokumen operation middleware
+func (siw *ServerInterfaceWrapper) PostOnboardingOwnerDokumen(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostOnboardingOwnerDokumen(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteOnboardingOwnerDokumen operation middleware
+func (siw *ServerInterfaceWrapper) DeleteOnboardingOwnerDokumen(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "dokumen_id" -------------
+	var dokumenId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "dokumen_id", r.PathValue("dokumen_id"), &dokumenId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dokumen_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteOnboardingOwnerDokumen(w, r, dokumenId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutOnboardingOwnerDraf operation middleware
+func (siw *ServerInterfaceWrapper) PutOnboardingOwnerDraf(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutOnboardingOwnerDraf(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostOnboardingOwnerKirim operation middleware
+func (siw *ServerInterfaceWrapper) PostOnboardingOwnerKirim(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostOnboardingOwnerKirim(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPlatformConfig operation middleware
+func (siw *ServerInterfaceWrapper) GetPlatformConfig(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPlatformConfig(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetUndangan operation middleware
+func (siw *ServerInterfaceWrapper) GetUndangan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUndangan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostUndangan operation middleware
+func (siw *ServerInterfaceWrapper) PostUndangan(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostUndangan(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetUndanganCek operation middleware
+func (siw *ServerInterfaceWrapper) GetUndanganCek(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetUndanganCekParams
+
+	// ------------- Required query parameter "token" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "token", r.URL.Query(), &params.Token, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "token"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "token", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUndanganCek(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PostUndanganTerima operation middleware
+func (siw *ServerInterfaceWrapper) PostUndanganTerima(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PostUndanganTerima(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteUndangan operation middleware
+func (siw *ServerInterfaceWrapper) DeleteUndangan(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "undangan_id" -------------
+	var undanganId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "undangan_id", r.PathValue("undangan_id"), &undanganId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "undangan_id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteUndangan(w, r, undanganId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
 
 // GetHealthz operation middleware
 func (siw *ServerInterfaceWrapper) GetHealthz(w http.ResponseWriter, r *http.Request) {
@@ -205,6 +1497,41 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/healthz", wrapper.GetHealthz)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/readyz", wrapper.GetReadyz)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/platform/config", wrapper.GetPlatformConfig)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/daftar", wrapper.PostAuthDaftar)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/verifikasi-email", wrapper.PostAuthVerifikasiEmail)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/masuk", wrapper.PostAuthMasuk)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/masuk/2fa", wrapper.PostAuthMasuk2FA)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/refresh", wrapper.PostAuthRefresh)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/keluar", wrapper.PostAuthKeluar)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/lupa-password", wrapper.PostAuthLupaPassword)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/reset-password", wrapper.PostAuthResetPassword)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/auth/setup-dev-admin", wrapper.PostAuthSetupDevAdmin)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me", wrapper.GetMe)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/me/sesi", wrapper.DeleteMeSesiSemua)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/me/sesi", wrapper.GetMeSesi)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/me/sesi/{sesi_id}", wrapper.DeleteMeSesiSatu)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/me/2fa/daftar", wrapper.PostMe2FADaftar)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/me/2fa/konfirmasi", wrapper.PostMe2FAKonfirmasi)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/undangan", wrapper.GetUndangan)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/undangan", wrapper.PostUndangan)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/undangan/{undangan_id}", wrapper.DeleteUndangan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/undangan/cek", wrapper.GetUndanganCek)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/undangan/terima", wrapper.PostUndanganTerima)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/onboarding/owner", wrapper.GetOnboardingOwner)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/onboarding/owner/draf", wrapper.PutOnboardingOwnerDraf)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/onboarding/owner/dokumen", wrapper.PostOnboardingOwnerDokumen)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/onboarding/owner/dokumen/{dokumen_id}", wrapper.DeleteOnboardingOwnerDokumen)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/onboarding/owner/kirim", wrapper.PostOnboardingOwnerKirim)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/dev/pengajuan", wrapper.GetDevPengajuan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/dev/pengajuan/{pengajuan_id}", wrapper.GetDevPengajuanDetail)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/dev/pengajuan/{pengajuan_id}/tinjau", wrapper.PostDevPengajuanTinjau)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/dev/pengajuan/{pengajuan_id}/checklist", wrapper.PutDevPengajuanChecklist)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/dev/pengajuan/{pengajuan_id}/keputusan", wrapper.PostDevPengajuanKeputusan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/dev/pengaturan", wrapper.GetDevPengaturan)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/dev/pengaturan/{kunci}", wrapper.PutDevPengaturan)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/dev/retensi", wrapper.GetDevRetensi)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/dev/retensi/{jenis}", wrapper.PutDevRetensi)
 
 	return m
 }

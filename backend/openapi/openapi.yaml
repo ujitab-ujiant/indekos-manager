@@ -1,13 +1,14 @@
 openapi: 3.0.3
 info:
   title: Indekos SaaS API
-  version: 0.1.0
+  version: 0.2.0
   description: Kontrak API SaaS Manajemen Kos. Sumber kebenaran tunggal untuk backend, web, dan Android.
 servers:
   - url: /
     description: Origin aktif
   - url: /api/v1
     description: Awalan endpoint bisnis v1
+
 paths:
   /healthz:
     get:
@@ -20,6 +21,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+
   /readyz:
     get:
       operationId: getReadyz
@@ -37,6 +39,647 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/platform/config:
+    get:
+      operationId: getPlatformConfig
+      summary: Konfigurasi publik platform (branding dan halaman awal tanpa deploy ulang)
+      responses:
+        "200":
+          description: Konfigurasi publik aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformPublicConfig"
+
+  /api/v1/auth/daftar:
+    post:
+      operationId: postAuthDaftar
+      summary: Daftar akun baru dan kirim email verifikasi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DaftarRequest"
+      responses:
+        "202":
+          description: Permintaan pendaftaran diproses (tidak membocorkan status email)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+        "400":
+          description: Masukan tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/verifikasi-email:
+    post:
+      operationId: postAuthVerifikasiEmail
+      summary: Verifikasi email dengan token sekali pakai
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRequest"
+      responses:
+        "200":
+          description: Email terverifikasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+        "400":
+          description: Token tidak sah atau kedaluwarsa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/masuk:
+    post:
+      operationId: postAuthMasuk
+      summary: Masuk dengan email atau telepon serta kata sandi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MasukRequest"
+      responses:
+        "200":
+          description: Berhasil masuk atau membutuhkan tantangan 2FA TOTP
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasukResponse"
+        "401":
+          description: Kredensial salah
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Terlalu banyak percobaan login gagal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/masuk/2fa:
+    post:
+      operationId: postAuthMasuk2FA
+      summary: Selesaikan login dengan kode TOTP 6 digit atau kode cadangan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Masuk2FARequest"
+      responses:
+        "200":
+          description: Token akses dan sesi diterbitkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesiTokenResponse"
+        "401":
+          description: Kode 2FA atau token tantangan tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/refresh:
+    post:
+      operationId: postAuthRefresh
+      summary: Putar refresh token (cookie HttpOnly + X-Requested-With untuk web, atau JSON body untuk mobile)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Pasangan token baru
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SesiTokenResponse"
+        "401":
+          description: Refresh token tidak valid atau sudah dicabut
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/keluar:
+    post:
+      operationId: postAuthKeluar
+      summary: Keluar dan cabut sesi refresh saat ini
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: Berhasil keluar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/auth/lupa-password:
+    post:
+      operationId: postAuthLupaPassword
+      summary: Minta tautan reset kata sandi lewat email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LupaPasswordRequest"
+      responses:
+        "202":
+          description: Permintaan diproses (tidak membocorkan status email)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/auth/reset-password:
+    post:
+      operationId: postAuthResetPassword
+      summary: Atur ulang kata sandi memakai token sekali pakai dan cabut semua sesi aktif
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: Kata sandi diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+        "400":
+          description: Token atau kata sandi baru tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/auth/setup-dev-admin:
+    post:
+      operationId: postAuthSetupDevAdmin
+      summary: Tetapkan kata sandi awal akun dev admin memakai token sekali pakai dari CLI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "200":
+          description: Akun dev admin siap masuk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/me:
+    get:
+      operationId: getMe
+      summary: Profil akun saat ini beserta daftar keanggotaan workspace
+      responses:
+        "200":
+          description: Data profil akun
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfilSayaResponse"
+
+  /api/v1/me/sesi:
+    get:
+      operationId: getMeSesi
+      summary: Daftar perangkat/sesi refresh aktif milik akun saat ini
+      responses:
+        "200":
+          description: Daftar sesi aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarSesiResponse"
+    delete:
+      operationId: deleteMeSesiSemua
+      summary: Keluar dari semua perangkat
+      responses:
+        "200":
+          description: Semua sesi dicabut
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/me/sesi/{sesi_id}:
+    delete:
+      operationId: deleteMeSesiSatu
+      summary: Cabut satu sesi perangkat milik akun saat ini
+      parameters:
+        - name: sesi_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sesi dicabut
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/me/2fa/daftar:
+    post:
+      operationId: postMe2FADaftar
+      summary: Mulai pendaftaran TOTP 2FA dan hasilkan URI otpauth
+      responses:
+        "200":
+          description: Secret dan URL TOTP untuk dipindai
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarTOTPResponse"
+
+  /api/v1/me/2fa/konfirmasi:
+    post:
+      operationId: postMe2FAKonfirmasi
+      summary: Aktifkan 2FA setelah verifikasi kode 6 digit dan kembalikan kode cadangan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KonfirmasiTOTPRequest"
+      responses:
+        "200":
+          description: 2FA aktif dan kode cadangan diterbitkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AktifTOTPResponse"
+
+  /api/v1/undangan:
+    get:
+      operationId: getUndangan
+      summary: Daftar undangan di workspace aktif (membutuhkan header X-Workspace-Id)
+      responses:
+        "200":
+          description: Daftar undangan workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarUndanganResponse"
+    post:
+      operationId: postUndangan
+      summary: Buat undangan staf atau penghuni sekali pakai di workspace aktif
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuatUndanganRequest"
+      responses:
+        "201":
+          description: Undangan dibuat beserta token sekali pakai
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BuatUndanganResponse"
+
+  /api/v1/undangan/{undangan_id}:
+    delete:
+      operationId: deleteUndangan
+      summary: Cabut undangan yang belum dipakai pada workspace aktif
+      parameters:
+        - name: undangan_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Undangan dicabut
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/undangan/cek:
+    get:
+      operationId: getUndanganCek
+      summary: Periksa keabsahan token undangan sebelum diterima
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Informasi ringkas undangan (tanpa membocorkan data sensitif)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InfoUndanganResponse"
+
+  /api/v1/undangan/terima:
+    post:
+      operationId: postUndanganTerima
+      summary: Terima undangan sekali pakai dan hubungkan akun
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TerimaUndanganRequest"
+      responses:
+        "200":
+          description: Undangan berhasil diterima
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/onboarding/owner:
+    get:
+      operationId: getOnboardingOwner
+      summary: Ambil status pengajuan Owner terbaru milik akun saat ini
+      responses:
+        "200":
+          description: Status pengajuan dan daftar dokumen (tanpa nomor KTP polos)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PengajuanOwnerResponse"
+
+  /api/v1/onboarding/owner/draf:
+    put:
+      operationId: putOnboardingOwnerDraf
+      summary: Simpan atau perbarui draf pengajuan Owner (profil, properti, KTP terenkripsi)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimpanDrafOwnerRequest"
+      responses:
+        "200":
+          description: Draf pengajuan disimpan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PengajuanOwnerResponse"
+
+  /api/v1/onboarding/owner/dokumen:
+    post:
+      operationId: postOnboardingOwnerDokumen
+      summary: Unggah dokumen verifikasi Owner (maks 5 MB; JPEG/PNG/PDF)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [jenis, berkas]
+              properties:
+                jenis:
+                  type: string
+                  enum: [pas_foto, ktp, foto_depan, bukti_kepemilikan]
+                berkas:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Dokumen berhasil disimpan di penyimpanan privat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DokumenPengajuanItem"
+
+  /api/v1/onboarding/owner/dokumen/{dokumen_id}:
+    delete:
+      operationId: deleteOnboardingOwnerDokumen
+      summary: Hapus dokumen dari draf pengajuan Owner
+      parameters:
+        - name: dokumen_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Dokumen dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/onboarding/owner/kirim:
+    post:
+      operationId: postOnboardingOwnerKirim
+      summary: Kirim pengajuan Owner untuk ditinjau Dev Admin
+      responses:
+        "200":
+          description: Pengajuan dikirim ke antrean tinjau
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PengajuanOwnerResponse"
+
+  /api/v1/dev/pengajuan:
+    get:
+      operationId: getDevPengajuan
+      summary: Antrean pengajuan verifikasi Owner (khusus peran dev_* ber-2FA)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Daftar pengajuan dalam antrean
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarPengajuanDevResponse"
+
+  /api/v1/dev/pengajuan/{pengajuan_id}:
+    get:
+      operationId: getDevPengajuanDetail
+      summary: Detail pengajuan Owner, URL dokumen bertanda tangan, dan sinyal duplikat
+      parameters:
+        - name: pengajuan_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detail lengkap pengajuan untuk peninjauan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DetailPengajuanDevResponse"
+
+  /api/v1/dev/pengajuan/{pengajuan_id}/tinjau:
+    post:
+      operationId: postDevPengajuanTinjau
+      summary: Tandai pengajuan sedang ditinjau
+      parameters:
+        - name: pengajuan_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Status berubah menjadi sedang_ditinjau
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/dev/pengajuan/{pengajuan_id}/checklist:
+    put:
+      operationId: putDevPengajuanChecklist
+      summary: Simpan checklist verifikasi dan catatan internal peninjau
+      parameters:
+        - name: pengajuan_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChecklistDevRequest"
+      responses:
+        "200":
+          description: Checklist diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PesanResponse"
+
+  /api/v1/dev/pengajuan/{pengajuan_id}/keputusan:
+    post:
+      operationId: postDevPengajuanKeputusan
+      summary: Putuskan pengajuan Owner (setujui, minta_revisi, atau tolak)
+      parameters:
+        - name: pengajuan_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KeputusanDevRequest"
+      responses:
+        "200":
+          description: Keputusan disimpan dan notifikasi email dijadwalkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KeputusanDevResponse"
+
+  /api/v1/dev/pengaturan:
+    get:
+      operationId: getDevPengaturan
+      summary: Daftar seluruh pengaturan platform (termasuk branding dan halaman awal)
+      responses:
+        "200":
+          description: Daftar kunci pengaturan platform
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarPengaturanResponse"
+
+  /api/v1/dev/pengaturan/{kunci}:
+    put:
+      operationId: putDevPengaturan
+      summary: Ubah pengaturan platform tanpa deploy (hanya dev_admin ber-2FA)
+      parameters:
+        - name: kunci
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UbahPengaturanRequest"
+      responses:
+        "200":
+          description: Pengaturan platform disimpan dan dicatat ke audit log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PengaturanItem"
+
+  /api/v1/dev/retensi:
+    get:
+      operationId: getDevRetensi
+      summary: Daftar kebijakan retensi berkas
+      responses:
+        "200":
+          description: Daftar kebijakan retensi aktif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DaftarRetensiResponse"
+
+  /api/v1/dev/retensi/{jenis}:
+    put:
+      operationId: putDevRetensi
+      summary: Ubah masa simpan kebijakan retensi berkas (hanya dev_admin ber-2FA)
+      parameters:
+        - name: jenis
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UbahRetensiRequest"
+      responses:
+        "200":
+          description: Kebijakan retensi diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetensiItem"
+
 components:
   schemas:
     HealthResponse:
@@ -46,6 +689,7 @@ components:
         status:
           type: string
           example: ok
+
     ReadyResponse:
       type: object
       required: [status, database]
@@ -56,6 +700,7 @@ components:
         database:
           type: string
           example: terhubung
+
     ErrorResponse:
       type: object
       required: [kode, pesan]
@@ -69,3 +714,607 @@ components:
         detail:
           type: object
           additionalProperties: true
+
+    PesanResponse:
+      type: object
+      required: [pesan]
+      properties:
+        pesan:
+          type: string
+
+    BrandingConfig:
+      type: object
+      required: [nama, slogan, logo_url]
+      properties:
+        nama:
+          type: string
+        slogan:
+          type: string
+        logo_url:
+          type: string
+
+    HalamanAwalConfig:
+      type: object
+      required:
+        [
+          judul,
+          subjudul,
+          daftar_keunggulan,
+          tampil_tombol_daftar_pemilik,
+          tampil_tombol_aktivasi_penghuni,
+        ]
+      properties:
+        judul:
+          type: string
+        subjudul:
+          type: string
+        daftar_keunggulan:
+          type: array
+          items:
+            type: string
+        tampil_tombol_daftar_pemilik:
+          type: boolean
+        tampil_tombol_aktivasi_penghuni:
+          type: boolean
+
+    PlatformPublicConfig:
+      type: object
+      required: [branding, halaman_awal]
+      properties:
+        branding:
+          $ref: "#/components/schemas/BrandingConfig"
+        halaman_awal:
+          $ref: "#/components/schemas/HalamanAwalConfig"
+
+    DaftarRequest:
+      type: object
+      required: [nama, email, password]
+      properties:
+        nama:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+
+    MasukRequest:
+      type: object
+      required: [pengenal, password]
+      properties:
+        pengenal:
+          type: string
+          description: Alamat email atau nomor telepon
+        password:
+          type: string
+        kanal:
+          type: string
+          enum: [web, mobile]
+
+    Masuk2FARequest:
+      type: object
+      required: [tantangan_token, kode]
+      properties:
+        tantangan_token:
+          type: string
+        kode:
+          type: string
+
+    RefreshRequest:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+
+    LupaPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordRequest:
+      type: object
+      required: [token, password_baru]
+      properties:
+        token:
+          type: string
+        password_baru:
+          type: string
+
+    RingkasanAkun:
+      type: object
+      required: [id, nama, email, email_terverifikasi, totp_aktif]
+      properties:
+        id:
+          type: string
+        nama:
+          type: string
+        email:
+          type: string
+        telepon:
+          type: string
+        peran_platform:
+          type: string
+        email_terverifikasi:
+          type: boolean
+        totp_aktif:
+          type: boolean
+
+    KeanggotaanItem:
+      type: object
+      required: [workspace_id, workspace_nama, workspace_status, peran_sistem]
+      properties:
+        workspace_id:
+          type: string
+        workspace_nama:
+          type: string
+        workspace_status:
+          type: string
+        peran_sistem:
+          type: string
+
+    ProfilSayaResponse:
+      type: object
+      required: [akun, keanggotaan]
+      properties:
+        akun:
+          $ref: "#/components/schemas/RingkasanAkun"
+        keanggotaan:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeanggotaanItem"
+
+    MasukResponse:
+      type: object
+      required: [membutuhkan_2fa]
+      properties:
+        membutuhkan_2fa:
+          type: boolean
+        tantangan_token:
+          type: string
+        sesi:
+          $ref: "#/components/schemas/SesiTokenResponse"
+
+    SesiTokenResponse:
+      type: object
+      required: [access_token, kedaluwarsa_at, akun]
+      properties:
+        access_token:
+          type: string
+        kedaluwarsa_at:
+          type: string
+          format: date-time
+        refresh_token:
+          type: string
+          description: Hanya dikembalikan pada kanal mobile
+        akun:
+          $ref: "#/components/schemas/RingkasanAkun"
+
+    SesiPerangkatItem:
+      type: object
+      required: [id, kanal, user_agent, dibuat_at, kedaluwarsa_at, sesi_saat_ini]
+      properties:
+        id:
+          type: string
+        kanal:
+          type: string
+        user_agent:
+          type: string
+        ip:
+          type: string
+        dibuat_at:
+          type: string
+          format: date-time
+        terakhir_dipakai_at:
+          type: string
+          format: date-time
+        kedaluwarsa_at:
+          type: string
+          format: date-time
+        sesi_saat_ini:
+          type: boolean
+
+    DaftarSesiResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SesiPerangkatItem"
+
+    DaftarTOTPResponse:
+      type: object
+      required: [secret, url_otpauth]
+      properties:
+        secret:
+          type: string
+        url_otpauth:
+          type: string
+
+    KonfirmasiTOTPRequest:
+      type: object
+      required: [kode]
+      properties:
+        kode:
+          type: string
+
+    AktifTOTPResponse:
+      type: object
+      required: [kode_cadangan]
+      properties:
+        kode_cadangan:
+          type: array
+          items:
+            type: string
+
+    BuatUndanganRequest:
+      type: object
+      required: [jenis, tujuan_nama]
+      properties:
+        jenis:
+          type: string
+          enum: [staf, penghuni]
+        tujuan_nama:
+          type: string
+        tujuan_email:
+          type: string
+        tujuan_telepon:
+          type: string
+        peran_label:
+          type: string
+
+    UndanganItem:
+      type: object
+      required: [id, workspace_id, jenis, tujuan_nama, peran_label, status, kedaluwarsa_at, dibuat_at]
+      properties:
+        id:
+          type: string
+        workspace_id:
+          type: string
+        jenis:
+          type: string
+        tujuan_nama:
+          type: string
+        tujuan_email:
+          type: string
+        tujuan_telepon:
+          type: string
+        peran_label:
+          type: string
+        status:
+          type: string
+        kedaluwarsa_at:
+          type: string
+          format: date-time
+        dibuat_at:
+          type: string
+          format: date-time
+
+    BuatUndanganResponse:
+      type: object
+      required: [undangan, token]
+      properties:
+        undangan:
+          $ref: "#/components/schemas/UndanganItem"
+        token:
+          type: string
+
+    DaftarUndanganResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UndanganItem"
+
+    InfoUndanganResponse:
+      type: object
+      required: [workspace_nama, jenis, tujuan_nama, peran_label, sah, status]
+      properties:
+        workspace_nama:
+          type: string
+        jenis:
+          type: string
+        tujuan_nama:
+          type: string
+        peran_label:
+          type: string
+        sah:
+          type: boolean
+        status:
+          type: string
+
+    TerimaUndanganRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+
+    SimpanDrafOwnerRequest:
+      type: object
+      required: [nama_ktp, jenis_pemilik, alamat_domisili, nomor_wa, nama_properti, alamat_properti, perkiraan_kamar]
+      properties:
+        nama_ktp:
+          type: string
+        jenis_pemilik:
+          type: string
+          enum: [perorangan, badan_usaha]
+        alamat_domisili:
+          type: string
+        nomor_wa:
+          type: string
+        nomor_ktp:
+          type: string
+        nama_properti:
+          type: string
+        alamat_properti:
+          type: string
+        perkiraan_kamar:
+          type: integer
+        kontak_properti:
+          type: string
+
+    DokumenPengajuanItem:
+      type: object
+      required: [id, jenis, mime, ukuran, dibuat_at]
+      properties:
+        id:
+          type: string
+        jenis:
+          type: string
+          enum: [pas_foto, ktp, foto_depan, bukti_kepemilikan]
+        mime:
+          type: string
+        ukuran:
+          type: integer
+          format: int64
+        url_bertanda_tangan:
+          type: string
+        dibuat_at:
+          type: string
+          format: date-time
+
+    PengajuanOwnerResponse:
+      type: object
+      required:
+        [
+          id,
+          status,
+          nama_ktp,
+          jenis_pemilik,
+          alamat_domisili,
+          nomor_wa,
+          ktp_terisi,
+          nama_properti,
+          alamat_properti,
+          perkiraan_kamar,
+          kontak_properti,
+          dokumen,
+        ]
+      properties:
+        id:
+          type: string
+        workspace_id:
+          type: string
+        status:
+          type: string
+        nama_ktp:
+          type: string
+        jenis_pemilik:
+          type: string
+        alamat_domisili:
+          type: string
+        nomor_wa:
+          type: string
+        ktp_terisi:
+          type: boolean
+        nama_properti:
+          type: string
+        alamat_properti:
+          type: string
+        perkiraan_kamar:
+          type: integer
+        kontak_properti:
+          type: string
+        item_revisi:
+          type: array
+          items:
+            type: string
+        alasan_keputusan:
+          type: string
+        dokumen:
+          type: array
+          items:
+            $ref: "#/components/schemas/DokumenPengajuanItem"
+
+    RingkasanPengajuanDevItem:
+      type: object
+      required: [id, pemohon_nama, status, nama_properti, perkiraan_kamar, umur_jam, dibuat_at]
+      properties:
+        id:
+          type: string
+        pemohon_nama:
+          type: string
+        pemohon_email:
+          type: string
+        status:
+          type: string
+        nama_properti:
+          type: string
+        alamat_properti:
+          type: string
+        perkiraan_kamar:
+          type: integer
+        umur_jam:
+          type: number
+        dikirim_at:
+          type: string
+          format: date-time
+        dibuat_at:
+          type: string
+          format: date-time
+
+    DaftarPengajuanDevResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RingkasanPengajuanDevItem"
+
+    DuplikatSinyalItem:
+      type: object
+      required: [pengajuan_id, status, nama_properti, ktp_sama, wa_sama, alamat_sama]
+      properties:
+        pengajuan_id:
+          type: string
+        status:
+          type: string
+        nama_properti:
+          type: string
+        alamat_properti:
+          type: string
+        ktp_sama:
+          type: boolean
+        wa_sama:
+          type: boolean
+        alamat_sama:
+          type: boolean
+
+    DetailPengajuanDevResponse:
+      type: object
+      required: [pengajuan, pemohon_nama, pemohon_email, checklist, catatan_internal, duplikat]
+      properties:
+        pengajuan:
+          $ref: "#/components/schemas/PengajuanOwnerResponse"
+        pemohon_nama:
+          type: string
+        pemohon_email:
+          type: string
+        checklist:
+          type: object
+          additionalProperties:
+            type: boolean
+        catatan_internal:
+          type: string
+        duplikat:
+          type: array
+          items:
+            $ref: "#/components/schemas/DuplikatSinyalItem"
+
+    ChecklistDevRequest:
+      type: object
+      required: [checklist]
+      properties:
+        checklist:
+          type: object
+          additionalProperties:
+            type: boolean
+        catatan_internal:
+          type: string
+
+    KeputusanDevRequest:
+      type: object
+      required: [keputusan]
+      properties:
+        keputusan:
+          type: string
+          enum: [setujui, minta_revisi, tolak]
+        item_revisi:
+          type: array
+          items:
+            type: string
+        alasan:
+          type: string
+        catatan_internal:
+          type: string
+
+    KeputusanDevResponse:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        workspace_id:
+          type: string
+
+    PengaturanItem:
+      type: object
+      required: [kunci, nilai, updated_at]
+      properties:
+        kunci:
+          type: string
+        nilai:
+          type: object
+          additionalProperties: true
+        updated_at:
+          type: string
+          format: date-time
+
+    DaftarPengaturanResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PengaturanItem"
+
+    UbahPengaturanRequest:
+      type: object
+      required: [nilai]
+      properties:
+        nilai:
+          type: object
+          additionalProperties: true
+
+    RetensiItem:
+      type: object
+      required: [jenis, masa_simpan_hari, keterangan, aktif, updated_at]
+      properties:
+        jenis:
+          type: string
+        masa_simpan_hari:
+          type: integer
+        keterangan:
+          type: string
+        aktif:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+
+    DaftarRetensiResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RetensiItem"
+
+    UbahRetensiRequest:
+      type: object
+      required: [masa_simpan_hari, aktif]
+      properties:
+        masa_simpan_hari:
+          type: integer
+        aktif:
+          type: boolean
