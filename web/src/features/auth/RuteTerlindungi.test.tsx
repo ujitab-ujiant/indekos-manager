@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -81,20 +82,24 @@ describe("RuteTerlindungi, izin, dan penyimpanan token memori", () => {
 
   it("menampilkan logo terkonfigurasi dan merek default pada HalamanMasuk", () => {
     localStorage.clear();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { container } = render(
-      <MemoryRouter initialEntries={["/masuk"]}>
-        <ToastProvider>
-          <AuthProvider>
-            <HalamanMasuk />
-          </AuthProvider>
-        </ToastProvider>
-      </MemoryRouter>,
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/masuk"]}>
+          <ToastProvider>
+            <AuthProvider>
+              <HalamanMasuk />
+            </AuthProvider>
+          </ToastProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
     const img = container.querySelector("img");
     expect(img).not.toBeNull();
     expect(img).toHaveAttribute("src", "/brand/logo-mark.png");
-    expect(screen.getByRole("heading", { name: "Indekos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Indekos/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Masuk ke Akun" })).toBeInTheDocument();
     expect(localStorage.length).toBe(0);
   });
 });

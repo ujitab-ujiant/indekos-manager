@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { buatApiClient, buatIdempotencyKey, panggilRefreshCookie, unwrapApi } from "./client";
+import {
+  buatApiClient,
+  buatIdempotencyKey,
+  panggilKeluarCookie,
+  panggilRefreshCookie,
+  unwrapApi,
+} from "./client";
 import { ApiError } from "./errors";
 
 describe("klien OpenAPI dan penanganan galat seragam", () => {
@@ -95,6 +101,44 @@ describe("klien OpenAPI dan penanganan galat seragam", () => {
     expect(hasil).toEqual({ accessToken: "baru" });
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/auth/refresh",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+        headers: expect.objectContaining({ "X-Requested-With": "XMLHttpRequest" }),
+      }),
+    );
+  });
+
+  it("tidak memicu refresh 401 pada rute /api/v1/auth/masuk dan mendukung keluar cookie", async () => {
+    const fetch401Masuk = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ kode: "kredensial_salah", pesan: "Email atau sandi salah" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    const refreshMock = vi.fn(async () => "tok-baru");
+    const onUnauthorized = vi.fn();
+
+    const api = buatApiClient({
+      getAccessToken: () => null,
+      refreshAccessToken: refreshMock,
+      onUnauthorized,
+      fetchImpl: fetch401Masuk,
+    });
+
+    const res = await api.POST("/api/v1/auth/masuk", {
+      body: { pengenal: "a@b.id", password: "salah", kanal: "web" },
+    });
+    expect(res.response.status).toBe(401);
+    expect(refreshMock).not.toHaveBeenCalled();
+    expect(onUnauthorized).not.toHaveBeenCalled();
+
+    const fetchKeluar = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    await panggilKeluarCookie(fetchKeluar);
+    expect(fetchKeluar).toHaveBeenCalledWith(
+      "/api/v1/auth/keluar",
       expect.objectContaining({
         method: "POST",
         credentials: "include",
