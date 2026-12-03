@@ -25,7 +25,7 @@ func (q *Queries) AktifkanAkunTOTP(ctx context.Context, akunID pgtype.UUID) erro
 }
 
 const ambilAkunByEmail = `-- name: AmbilAkunByEmail :one
-select id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+select id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at
 from akun where email = $1::text::citext
@@ -34,7 +34,7 @@ from akun where email = $1::text::citext
 type AmbilAkunByEmailRow struct {
 	ID                   pgtype.UUID
 	Nama                 string
-	Email                interface{}
+	Email                string
 	Telepon              string
 	PasswordHash         string
 	Status               string
@@ -63,7 +63,7 @@ func (q *Queries) AmbilAkunByEmail(ctx context.Context, dollar_1 string) (AmbilA
 }
 
 const ambilAkunByID = `-- name: AmbilAkunByID :one
-select id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+select id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at
 from akun where id = $1
@@ -72,7 +72,7 @@ from akun where id = $1
 type AmbilAkunByIDRow struct {
 	ID                   pgtype.UUID
 	Nama                 string
-	Email                interface{}
+	Email                string
 	Telepon              string
 	PasswordHash         string
 	Status               string
@@ -101,7 +101,7 @@ func (q *Queries) AmbilAkunByID(ctx context.Context, id pgtype.UUID) (AmbilAkunB
 }
 
 const ambilAkunByIdentitas = `-- name: AmbilAkunByIdentitas :one
-select a.id, a.nama, coalesce(a.email::text, '') as email, coalesce(a.telepon, '') as telepon,
+select a.id, a.nama, coalesce(a.email::text, '')::text as email, coalesce(a.telepon, '') as telepon,
   coalesce(a.password_hash, '') as password_hash, a.status, coalesce(a.peran_platform, '') as peran_platform,
   a.email_terverifikasi_at, a.created_at, a.updated_at
 from akun_identitas ai
@@ -110,14 +110,14 @@ where ai.jenis = $1 and ai.nilai = $2::text::citext
 `
 
 type AmbilAkunByIdentitasParams struct {
-	Jenis   string
-	Column2 string
+	Jenis string
+	Nilai string
 }
 
 type AmbilAkunByIdentitasRow struct {
 	ID                   pgtype.UUID
 	Nama                 string
-	Email                interface{}
+	Email                string
 	Telepon              string
 	PasswordHash         string
 	Status               string
@@ -128,7 +128,7 @@ type AmbilAkunByIdentitasRow struct {
 }
 
 func (q *Queries) AmbilAkunByIdentitas(ctx context.Context, arg AmbilAkunByIdentitasParams) (AmbilAkunByIdentitasRow, error) {
-	row := q.db.QueryRow(ctx, ambilAkunByIdentitas, arg.Jenis, arg.Column2)
+	row := q.db.QueryRow(ctx, ambilAkunByIdentitas, arg.Jenis, arg.Nilai)
 	var i AmbilAkunByIdentitasRow
 	err := row.Scan(
 		&i.ID,
@@ -283,7 +283,7 @@ values (
   $6,
   $7
 )
-returning id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+returning id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at
 `
@@ -301,7 +301,7 @@ type BuatAkunParams struct {
 type BuatAkunRow struct {
 	ID                   pgtype.UUID
 	Nama                 string
-	Email                interface{}
+	Email                string
 	Telepon              string
 	PasswordHash         string
 	Status               string
@@ -602,7 +602,7 @@ values ($1, $2, $3::text::citext, $4, $5)
 type SisipIdentitasAkunParams struct {
 	AkunID           pgtype.UUID
 	Jenis            string
-	Column3          string
+	Nilai            string
 	MetodeVerifikasi string
 	TerverifikasiAt  pgtype.Timestamptz
 }
@@ -611,7 +611,7 @@ func (q *Queries) SisipIdentitasAkun(ctx context.Context, arg SisipIdentitasAkun
 	_, err := q.db.Exec(ctx, sisipIdentitasAkun,
 		arg.AkunID,
 		arg.Jenis,
-		arg.Column3,
+		arg.Nilai,
 		arg.MetodeVerifikasi,
 		arg.TerverifikasiAt,
 	)

@@ -7,12 +7,12 @@ values (
   $1, $2, $3, sqlc.narg('tujuan_email')::text::citext, sqlc.narg('tujuan_telepon'),
   $4, $5, $6, $7
 )
-returning id, workspace_id, jenis, tujuan_nama, coalesce(tujuan_email::text, '') as tujuan_email,
+returning id, workspace_id, jenis, tujuan_nama, coalesce(tujuan_email::text, '')::text as tujuan_email,
   coalesce(tujuan_telepon, '') as tujuan_telepon, peran_label, dibuat_oleh, diterima_oleh,
   kedaluwarsa_at, diterima_at, dicabut_at, created_at;
 
 -- name: DaftarUndanganWorkspace :many
-select id, workspace_id, jenis, tujuan_nama, coalesce(tujuan_email::text, '') as tujuan_email,
+select id, workspace_id, jenis, tujuan_nama, coalesce(tujuan_email::text, '')::text as tujuan_email,
   coalesce(tujuan_telepon, '') as tujuan_telepon, peran_label, dibuat_oleh, diterima_oleh,
   kedaluwarsa_at, diterima_at, dicabut_at, created_at
 from undangan
@@ -26,7 +26,7 @@ where id = $1 and dicabut_at is null and diterima_at is null;
 
 -- name: AmbilUndanganByHashForUpdate :one
 select u.id, u.workspace_id, w.nama as workspace_nama, u.jenis, u.tujuan_nama,
-  coalesce(u.tujuan_email::text, '') as tujuan_email,
+  coalesce(u.tujuan_email::text, '')::text as tujuan_email,
   coalesce(u.tujuan_telepon, '') as tujuan_telepon,
   u.peran_label, u.dibuat_oleh, u.diterima_oleh, u.kedaluwarsa_at, u.diterima_at, u.dicabut_at, u.created_at
 from undangan u

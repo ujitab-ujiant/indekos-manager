@@ -9,29 +9,29 @@ values (
   sqlc.narg('peran_platform'),
   sqlc.narg('email_terverifikasi_at')
 )
-returning id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+returning id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at;
 
 -- name: AmbilAkunByID :one
-select id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+select id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at
 from akun where id = $1;
 
 -- name: AmbilAkunByEmail :one
-select id, nama, coalesce(email::text, '') as email, coalesce(telepon, '') as telepon,
+select id, nama, coalesce(email::text, '')::text as email, coalesce(telepon, '') as telepon,
   coalesce(password_hash, '') as password_hash, status, coalesce(peran_platform, '') as peran_platform,
   email_terverifikasi_at, created_at, updated_at
 from akun where email = $1::text::citext;
 
 -- name: AmbilAkunByIdentitas :one
-select a.id, a.nama, coalesce(a.email::text, '') as email, coalesce(a.telepon, '') as telepon,
+select a.id, a.nama, coalesce(a.email::text, '')::text as email, coalesce(a.telepon, '') as telepon,
   coalesce(a.password_hash, '') as password_hash, a.status, coalesce(a.peran_platform, '') as peran_platform,
   a.email_terverifikasi_at, a.created_at, a.updated_at
 from akun_identitas ai
 join akun a on a.id = ai.akun_id
-where ai.jenis = $1 and ai.nilai = $2::text::citext;
+where ai.jenis = sqlc.arg('jenis') and ai.nilai = sqlc.arg('nilai')::text::citext;
 
 -- name: TandaiEmailTerverifikasi :exec
 update akun
@@ -55,7 +55,7 @@ returning id, akun_id, jenis, nilai::text as nilai, metode_verifikasi, terverifi
 
 -- name: SisipIdentitasAkun :exec
 insert into akun_identitas (akun_id, jenis, nilai, metode_verifikasi, terverifikasi_at)
-values ($1, $2, $3::text::citext, $4, sqlc.narg('terverifikasi_at'));
+values (sqlc.arg('akun_id'), sqlc.arg('jenis'), sqlc.arg('nilai')::text::citext, sqlc.arg('metode_verifikasi'), sqlc.narg('terverifikasi_at'));
 
 -- name: TandaiIdentitasEmailTerverifikasi :exec
 update akun_identitas

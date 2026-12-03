@@ -12,7 +12,7 @@ import (
 )
 
 const ambilPengajuanDevByID = `-- name: AmbilPengajuanDevByID :one
-select p.id, p.akun_id, a.nama as pemohon_nama, coalesce(a.email::text, '') as pemohon_email,
+select p.id, p.akun_id, a.nama as pemohon_nama, coalesce(a.email::text, '')::text as pemohon_email,
   p.workspace_id, p.status, p.nama_ktp, p.jenis_pemilik, p.alamat_domisili, p.nomor_wa,
   coalesce(p.ktp_hmac, '') as ktp_hmac, p.nama_properti, p.alamat_properti,
   p.perkiraan_kamar, p.kontak_properti, p.checklist, p.item_revisi, p.alasan_keputusan,
@@ -28,7 +28,7 @@ type AmbilPengajuanDevByIDRow struct {
 	ID                  pgtype.UUID
 	AkunID              pgtype.UUID
 	PemohonNama         string
-	PemohonEmail        interface{}
+	PemohonEmail        string
 	WorkspaceID         pgtype.UUID
 	Status              string
 	NamaKtp             string
@@ -208,7 +208,7 @@ func (q *Queries) DaftarDokumenPengajuanAdmin(ctx context.Context, pengajuanID p
 }
 
 const daftarPengajuanDev = `-- name: DaftarPengajuanDev :many
-select p.id, p.akun_id, a.nama as pemohon_nama, coalesce(a.email::text, '') as pemohon_email,
+select p.id, p.akun_id, a.nama as pemohon_nama, coalesce(a.email::text, '')::text as pemohon_email,
   p.status, p.nama_ktp, p.jenis_pemilik, p.nomor_wa, p.nama_properti, p.alamat_properti,
   p.perkiraan_kamar, p.dikirim_at, p.diputuskan_at, p.created_at, p.updated_at
 from pengajuan_owner p
@@ -228,7 +228,7 @@ type DaftarPengajuanDevRow struct {
 	ID             pgtype.UUID
 	AkunID         pgtype.UUID
 	PemohonNama    string
-	PemohonEmail   interface{}
+	PemohonEmail   string
 	Status         string
 	NamaKtp        string
 	JenisPemilik   string
