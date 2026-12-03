@@ -50,6 +50,7 @@ Sinkronus untuk kebenaran data (booking/hold, kontrak, pindah kamar, pembayaran,
 - **Utamakan HTML/CSS bawaan peramban** (`<dialog>`, Popover, `<details>`, `:user-invalid`, container queries). Tambahkan pustaka hanya bila platform tidak cukup.
 - **Gunakan skill Modern Web Guidance sebelum menulis HTML/CSS/JS UI:** `npx modern-web-guidance@latest search "<kebutuhan>"` lalu `... retrieve "<id>"`.
   This project's Baseline target is Baseline Widely available.
+- **Gunakan arah desain `DESIGN.md` dan skill `anti-slop`** (`.agents/skills/antislop`, `antislop-ui`, `antislop-layoutmobile`, `antislop-human`, `antislop-copywriting`) dalam mode **DURING** untuk seluruh pekerjaan UI, dan tutup dengan laporan **Delivery Gate PASS/FAIL**.
 - Alur terpenting harus ringan: **catat pembayaran dalam beberapa ketukan** (domain bagian 6.1).
 - Periksa di 360×800, 768×1024, 1280×800 dan Lighthouse mobile (Performance + Accessibility).
 
